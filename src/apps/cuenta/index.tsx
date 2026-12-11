@@ -73,7 +73,9 @@ export function Profile() {
   const [tab, setTab] = useState('posts');
   const profile =
     id === 'yo'
-      ? social.user
+      ? social.signedIn
+        ? social.user
+        : undefined
       : social.visiblePeople.find((person) => person.id === id);
   const own = id === 'yo';
   const posts = social
@@ -343,6 +345,14 @@ export function Settings() {
 
 export function Privacy() {
   const social = useSocial();
+  if (!social.signedIn)
+    return (
+      <div className="account-page">
+        <div className="panel prompt">
+          <Link to={routes.login}>Ingresa para administrar tu privacidad</Link>
+        </div>
+      </div>
+    );
   return (
     <div className="account-page">
       <div className="page-title">
@@ -405,15 +415,16 @@ export function Auth({ register = false }: { register?: boolean }) {
     event.preventDefault();
     if (register) {
       if (!name.trim() || !handle.trim()) return;
-      social.setUser({
+      social.register({
         id: 'yo',
         name: name.trim(),
         handle: handle.trim(),
         bio: '',
         ...territory,
       });
+    } else {
+      social.setSignedIn(true);
     }
-    social.setSignedIn(true);
     navigate('/');
   }
   return (
@@ -423,7 +434,9 @@ export function Auth({ register = false }: { register?: boolean }) {
         <h1>{register ? 'Crear cuenta demo' : 'Ingresar a ConectandoChile'}</h1>
         <p>
           Sesión simulada para las cuatro experiencias. Usa nombres ficticios.
-          La demo guarda el perfil en este navegador y no requiere contraseña.
+          {register
+            ? 'El registro reemplaza la cuenta local y empieza sin sus interacciones.'
+            : 'La demo guarda el perfil en este navegador y no requiere contraseña.'}
         </p>
         <form className="form-stack" onSubmit={enter}>
           {register ? (

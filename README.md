@@ -12,11 +12,12 @@ Requisitos: Node.js 22 y npm.
 npm ci
 npm run dev
 npm run typecheck
+npm test
 npm run build
 npm run preview
 ```
 
-Vite muestra la URL local. El prefijo predeterminado es `/ConectandoChile/`. Abre `/ConectandoChile/#/` para entrar en Gente o navega con el selector de plataformas. Para iniciar de nuevo con los datos de ejemplo, borra las entradas con prefijo `conectandochile:v1:` en el almacenamiento del sitio.
+Vite muestra la URL local. El prefijo predeterminado es `/ChileConec/`. Abre `/ChileConec/#/` para entrar en Gente o navega con el selector de plataformas. Para reiniciar también las preferencias del dispositivo y la migración, borra las entradas con prefijo `conectandochile:` en el almacenamiento del sitio.
 
 ## Experiencias
 
@@ -48,13 +49,22 @@ React y TypeScript resuelven las vistas y el estado, Vite genera el sitio estát
 
 1. En **Settings → Pages → Build and deployment**, selecciona **GitHub Actions**.
 2. Incorpora estos cambios a `main` o ejecuta **GitHub Pages** desde **Actions** en la rama que quieras publicar.
-3. El workflow ejecuta `npm ci`, comprueba tipos, compila el proyecto y publica `dist/`.
+3. El workflow ejecuta `npm ci`, comprueba tipos, ejecuta las pruebas automatizadas, compila el proyecto y publica `dist/`.
 
-Vite usa `/ConectandoChile/` de forma predeterminada. El workflow obtiene la ruta base de Pages y la pasa como `PAGES_BASE`. Esto permite usar el checkout actual (`ChileConec`) o un repositorio llamado `ConectandoChile` sin editar la configuración.
+Vite usa `/ChileConec/` de forma predeterminada. El workflow obtiene la ruta base de Pages y la pasa como `PAGES_BASE`.
+
+## Fase 1.1
+
+- La ruta activa aplica el color de `src/config/brand.ts` a las variables de encabezado, navegación, fondos y controles. Explora Chile y las pantallas de cuenta conservan el azul corporativo. Los tonos de texto se ajustan al modo claro u oscuro. Las transiciones respetan la preferencia de movimiento reducido.
+- La versión 2 guarda la cuenta y sus interacciones en una sola entrada de LocalStorage. La primera carga valida los datos de la versión 1 y migra el perfil existente. La recuperación descarta elementos dañados y usa valores iniciales cuando falta una colección completa. La migración conserva los datos válidos que estaban asociados al perfil local, incluso si una versión anterior ya había mezclado interacciones.
+- Los enlaces directos de Explora Chile sincronizan el selector territorial con la región visible. Volver a una región desde el historial restaura el filtro correspondiente. La cabecera mantiene su altura al cambiar de plataforma y los paneles móviles se anclan a su borde.
+- `npm test` cubre el color por ruta, la migración, la validación de estructuras, el acceso al almacenamiento y el aislamiento del registro. El prototipo sigue limitado a una cuenta local por navegador, sin autenticación real ni sincronización entre dispositivos o pestañas.
+
+Validación de esta fase: 12 pruebas automatizadas, TypeScript y build de producción. Las cuatro plataformas y Explora Chile se comprobaron en Chromium en modo claro y oscuro, entre 320 y 1440 px, incluyendo los puntos de quiebre de navegación. Se verificaron el contraste de la opción activa y de los botones primarios (al menos 4.5:1), la estabilidad del encabezado, la recuperación de datos dañados y los recorridos de sesión, registro y filtros. La vista previa sirvió el build bajo `/ChileConec/`.
 
 ## Alcance de la demo
 
-- Cuenta local única y sin contraseña. Registrarse reemplaza el perfil de demostración del navegador y conserva las publicaciones e interacciones locales de esa cuenta. El modo privado registra una preferencia ilustrativa.
+- Cuenta local única y sin contraseña. Cerrar sesión oculta las conversaciones y las interacciones personales hasta volver a entrar. Registrar otro perfil reemplaza la cuenta de demostración y sus interacciones. El tema y el ahorro de datos se conservan como preferencias del dispositivo. El modo privado registra una preferencia ilustrativa.
 - Las historias se abren localmente. Los reels son imágenes identificadas como simulaciones y los adjuntos son nombres de ejemplo. Las cifras editoriales, estados de conexión y participantes son ficticios.
 - Los bloqueos ocultan el contenido del usuario bloqueado en la demo. Las denuncias quedan en este navegador. Los nuevos mensajes se guardan localmente, sin envío de red.
 - Marketplace, autenticación real, sincronización, notificaciones push, reproducción de vídeo y PWA instalable siguen pendientes. El prototipo no integra llamadas, videollamadas, GPS ni servicios de pago.

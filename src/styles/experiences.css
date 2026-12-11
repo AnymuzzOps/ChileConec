@@ -39,7 +39,7 @@
   height: 43px;
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   border-radius: 10px;
-  color: var(--accent);
+  color: var(--link);
 }
 [data-theme='dark'] .app-title-icon {
   color: var(--link);
@@ -206,7 +206,7 @@
   width: 38px;
   border-radius: 8px;
   color: var(--link);
-  background: var(--blue-soft);
+  background: var(--accent-soft);
 }
 .chat-page {
   width: min(1120px, 100%);
@@ -274,11 +274,8 @@
 .group-avatar {
   width: 43px;
   height: 43px;
-  color: var(--accent);
+  color: var(--link);
   background: color-mix(in srgb, var(--accent) 15%, var(--surface));
-}
-[data-theme='dark'] .group-avatar {
-  color: #9de9cd;
 }
 .chat-thread {
   display: grid;
@@ -397,18 +394,18 @@
   max-height: 550px;
 }
 .chile-map path {
-  fill: #9bbcf3;
+  fill: color-mix(in srgb, var(--accent) 46%, var(--surface));
   stroke: var(--surface);
   stroke-width: 1.1;
   cursor: pointer;
 }
 .chile-map path.alternate {
-  fill: #c5d9fc;
+  fill: color-mix(in srgb, var(--accent) 25%, var(--surface));
 }
 .chile-map path:is(:hover, :focus, .active) {
-  fill: #2563eb;
+  fill: var(--accent);
   outline: none;
-  stroke: #153e97;
+  stroke: var(--link);
 }
 .chile-map .inset-frame {
   fill: var(--subtle);
@@ -434,7 +431,7 @@
   font-weight: 750;
 }
 .region-list button:is(:hover, .active) {
-  background: var(--blue-soft);
+  background: var(--accent-soft);
   color: var(--link);
 }
 .regional-content {

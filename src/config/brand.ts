@@ -45,5 +45,12 @@ export const routes = {
   register: '/registro',
   directory: '/gente/seccion',
 };
+export function platformForPath(pathname: string) {
+  const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  return (
+    Object.values(platforms).find((platform) => platform.path === path) ??
+    (path.startsWith('/gente/') ? platforms.gente : undefined)
+  );
+}
 export const asset = (file: string) => import.meta.env.BASE_URL + file;
 export const photo = (name: string) => asset('media/' + name + '.webp');

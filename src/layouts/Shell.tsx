@@ -1,4 +1,11 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   Bell,
   ChevronDown,
@@ -9,6 +16,7 @@ import {
   Search,
   Settings,
   Sun,
+  UserRound,
   X,
 } from 'lucide-react';
 import {
@@ -18,11 +26,18 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom';
-import { asset, brand, platforms, routes } from '../config/brand';
+import {
+  asset,
+  brand,
+  platformForPath,
+  platforms,
+  routes,
+} from '../config/brand';
 import { normalize, regions } from '../config/regions';
 import { useSocial } from '../context/SocialContext';
 import { notices } from '../data/demo';
 import { Avatar } from '../components/ui';
+import { isRegion } from '../services/demoState';
 import { menu } from '../apps/gente/Sidebars';
 
 const spaces = Object.values(platforms);
@@ -49,19 +64,27 @@ export default function Shell() {
   const header = useRef<HTMLElement>(null);
   const query = normalize(search);
   const matches = query
-    ? [user, ...visiblePeople].filter((profile) =>
+    ? (signedIn ? [user, ...visiblePeople] : visiblePeople).filter((profile) =>
         normalize(
           profile.name + ' ' + profile.handle + ' ' + profile.commune,
         ).includes(query),
       )
     : [];
-  const current =
-    spaces.find((space) => space.path === location.pathname) ||
-    (location.pathname.startsWith('/gente/') ? platforms.gente : undefined);
-  const unread = notices.filter(
-    (notice) =>
-      !read.includes(notice.id) && !social.blocked.includes(notice.who),
-  ).length;
+  const current = platformForPath(location.pathname);
+  const exploreRegion =
+    location.pathname === platforms.regiones.path
+      ? new URLSearchParams(location.search).get('region')
+      : null;
+  useLayoutEffect(() => {
+    if (exploreRegion && isRegion(exploreRegion))
+      setSelectedRegion(exploreRegion);
+  }, [exploreRegion, setSelectedRegion]);
+  const unread =
+    signedIn &&
+    notices.filter(
+      (notice) =>
+        !read.includes(notice.id) && !social.blocked.includes(notice.who),
+    ).length;
 
   useEffect(() => {
     function outside(event: PointerEvent) {
@@ -77,9 +100,13 @@ export default function Shell() {
       document.removeEventListener('keydown', escape);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+  useEffect(() => {
+    setPanel(null);
+    setSearch('');
+  }, [location.key]);
   function changeRegion(id: string) {
     setSelectedRegion(id);
     if (location.pathname === platforms.regiones.path)
@@ -94,7 +121,7 @@ export default function Shell() {
     <div
       className="app"
       style={
-        { '--accent': current?.color || 'var(--blue)' } as React.CSSProperties
+        { '--platform-accent': current?.color ?? brand.blue } as CSSProperties
       }
     >
       <a
@@ -212,6 +239,7 @@ export default function Shell() {
               <MapPin size={17} />
               <span className="sr-only">Región del contenido</span>
               <select
+                aria-label="Región del contenido"
                 value={selectedRegion}
                 onChange={(event) => changeRegion(event.target.value)}
               >
@@ -247,39 +275,48 @@ export default function Shell() {
                 }
               >
                 <Bell size={20} />
-                {unread > 0 && <i className="notification-dot" />}
+                {Boolean(unread) && <i className="notification-dot" />}
               </button>
               {panel === 'notifications' && (
                 <div className="popover notification-panel">
-                  <div className="section-head">
-                    <h2>Notificaciones</h2>
-                    <button
-                      className="text-button"
-                      onClick={() =>
-                        social.markRead(notices.map((item) => item.id))
-                      }
-                    >
-                      Marcar leídas
-                    </button>
-                  </div>
-                  {notices
-                    .filter((item) => !social.blocked.includes(item.who))
-                    .map((item) => (
-                      <Link
-                        key={item.id}
-                        className={read.includes(item.id) ? '' : 'unread'}
-                        to={item.path}
-                        onClick={() => {
-                          social.markRead([item.id]);
-                          closePanels();
-                        }}
-                      >
-                        <Avatar person={person(item.who)} size={35} />
-                        <span>
-                          <strong>{person(item.who).name}</strong> {item.text}
-                        </span>
-                      </Link>
-                    ))}
+                  {!signedIn ? (
+                    <Link to={routes.login} onClick={closePanels}>
+                      Ingresa para ver tus notificaciones
+                    </Link>
+                  ) : (
+                    <>
+                      <div className="section-head">
+                        <h2>Notificaciones</h2>
+                        <button
+                          className="text-button"
+                          onClick={() =>
+                            social.markRead(notices.map((item) => item.id))
+                          }
+                        >
+                          Marcar leídas
+                        </button>
+                      </div>
+                      {notices
+                        .filter((item) => !social.blocked.includes(item.who))
+                        .map((item) => (
+                          <Link
+                            key={item.id}
+                            className={read.includes(item.id) ? '' : 'unread'}
+                            to={item.path}
+                            onClick={() => {
+                              social.markRead([item.id]);
+                              closePanels();
+                            }}
+                          >
+                            <Avatar person={person(item.who)} size={35} />
+                            <span>
+                              <strong>{person(item.who).name}</strong>{' '}
+                              {item.text}
+                            </span>
+                          </Link>
+                        ))}
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -298,7 +335,13 @@ export default function Shell() {
                 aria-expanded={panel === 'account'}
                 onClick={() => setPanel(panel === 'account' ? null : 'account')}
               >
-                <Avatar person={user} size={34} />
+                {signedIn ? (
+                  <Avatar person={user} size={34} />
+                ) : (
+                  <span className="avatar">
+                    <UserRound size={18} />
+                  </span>
+                )}
                 <ChevronDown size={13} />
               </button>
               {panel === 'account' && (
@@ -335,7 +378,12 @@ export default function Shell() {
             aria-label="Plataformas y región"
           >
             {spaces.map(({ name, path, icon: Icon }) => (
-              <NavLink key={path} to={path} onClick={closePanels}>
+              <NavLink
+                end={path === '/'}
+                key={path}
+                to={path}
+                onClick={closePanels}
+              >
                 <Icon size={18} />
                 {name}
               </NavLink>
@@ -352,6 +400,7 @@ export default function Shell() {
             <label>
               Región del contenido
               <select
+                aria-label="Región del contenido"
                 value={selectedRegion}
                 onChange={(event) => {
                   changeRegion(event.target.value);
@@ -369,12 +418,12 @@ export default function Shell() {
           </nav>
         )}
         <nav className="platform-nav" aria-label="Plataformas">
-          {spaces.map(({ name, path, icon: Icon, color }) => (
+          {spaces.map(({ name, path, icon: Icon }) => (
             <NavLink
               end={path === '/'}
+              className={current?.path === path ? 'active' : undefined}
               key={path}
               to={path}
-              style={{ '--platform': color } as React.CSSProperties}
               onClick={closePanels}
             >
               <Icon size={19} />
@@ -387,7 +436,7 @@ export default function Shell() {
         id="contenido"
         className="main-content"
         tabIndex={-1}
-        key={location.pathname}
+        key={location.pathname + ':' + signedIn}
       >
         <Suspense
           fallback={
@@ -403,6 +452,7 @@ export default function Shell() {
         {spaces.map(({ name, path, icon: Icon }) => (
           <NavLink
             end={path === '/'}
+            className={current?.path === path ? 'active' : undefined}
             key={path}
             to={path}
             onClick={closePanels}

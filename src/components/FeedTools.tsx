@@ -19,7 +19,8 @@ import type { Stream } from '../types';
 import { Avatar, Dialog, Media } from './ui';
 
 export function Filters({ onChange }: { onChange?: () => void } = {}) {
-  const { scope, setScope, selectedRegion, setSelectedRegion } = useSocial();
+  const { signedIn, scope, setScope, selectedRegion, setSelectedRegion } =
+    useSocial();
   const icons = [Globe2, MapPin, MapPin, UserCheck];
   return (
     <div className="filter-row" aria-label="Filtrar publicaciones">
@@ -28,6 +29,7 @@ export function Filters({ onChange }: { onChange?: () => void } = {}) {
         return (
           <button
             key={option}
+            disabled={!signedIn && option !== 'Todo Chile'}
             className={scope === option && !selectedRegion ? 'active' : ''}
             aria-pressed={scope === option && !selectedRegion}
             onClick={() => {
