@@ -1,17 +1,23 @@
 import {
   createContext,
   useContext,
+  useCallback,
+  useMemo,
   useEffect,
+  useLayoutEffect,
+  type SetStateAction,
   useState,
   type ReactNode,
 } from 'react';
 import { useLocalState } from '../hooks/useLocalState';
+import { me, people } from '../data/demo';
 import {
-  me,
-  people,
-  posts as demoPosts,
-  chats as demoChats,
-} from '../data/demo';
+  initialDemo,
+  isRegion,
+  loadDemo,
+  registerDemo,
+  sessionKey,
+} from '../services/demoState';
 import { normalize } from '../config/regions';
 import type { Chat, Person, Post, Scope, Stream } from '../types';
 
@@ -20,44 +26,60 @@ const toggle = (items: string[], id: string) =>
   items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
 
 function useSocialModel() {
-  const [user, setUser] = useLocalState('user', me);
-  const [signedIn, setSignedIn] = useLocalState('session', true);
-  const [theme, setTheme] = useLocalState<'light' | 'dark'>('theme', 'light');
-  const [dataSaver, setDataSaver] = useLocalState('data-saver', false);
-  const [privateProfile, setPrivateProfile] = useLocalState('private', false);
-  const [scope, setScope] = useLocalState<Scope>('scope', 'Todo Chile');
-  const [selectedRegion, setSelectedRegion] = useLocalState(
-    'browse-region',
-    '',
-  );
-  const [following, setFollowing] = useLocalState('following', ['nico']);
-  const [saved, setSaved] = useLocalState<string[]>('saved', []);
-  const [blocked, setBlocked] = useLocalState<string[]>('blocked', []);
-  const [reports, setReports] = useLocalState<string[]>('reports', []);
-  const [joined, setJoined] = useLocalState<string[]>('joined', []);
-  const [read, setRead] = useLocalState<string[]>('read', []);
-  const [reactions, setReactions] = useLocalState<Record<string, string>>(
-    'reactions',
-    {},
-  );
-  const [posts, setPosts] = useLocalState('posts', demoPosts);
-  const [chats, setChats] = useLocalState('chats', demoChats);
-  const [status, setStatus] = useLocalState('status', '');
-  const [story, setStory] = useLocalState<{
-    image?: string;
-    text: string;
-  } | null>('story', null);
+  const [state, setState, storageError] = useLocalState(sessionKey, loadDemo);
+  const { user, signedIn, theme, dataSaver, selectedRegion } = state;
+  const {
+    privateProfile,
+    scope,
+    following,
+    saved,
+    blocked,
+    reports,
+    joined,
+    read,
+    reactions,
+    chats,
+    status,
+    story,
+    posts,
+  } = signedIn
+    ? state
+    : {
+        ...initialDemo,
+        following: [],
+        chats: [],
+      };
   const [toast, setToast] = useState('');
-  const [storageError, setStorageError] = useState(false);
 
-  useEffect(() => {
+  const update = useCallback(
+    <K extends keyof typeof state>(
+      key: K,
+      action: SetStateAction<(typeof state)[K]>,
+    ) => {
+      setState((previous) => {
+        const next =
+          typeof action === 'function' ? action(previous[key]) : action;
+        return Object.is(previous[key], next)
+          ? previous
+          : { ...previous, [key]: next };
+      });
+    },
+    [setState],
+  );
+
+  function setSignedIn(value: boolean) {
+    setState((previous) => ({ ...previous, signedIn: value }));
+    setToast('');
+  }
+
+  function register(user: Person) {
+    setState((previous) => registerDemo(previous, user));
+    setToast('');
+  }
+
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
-  useEffect(() => {
-    const onError = () => setStorageError(true);
-    window.addEventListener('cc:storage-error', onError);
-    return () => window.removeEventListener('cc:storage-error', onError);
-  }, []);
   useEffect(() => {
     if (!toast) return;
     const timeout = window.setTimeout(() => setToast(''), 3400);
@@ -68,8 +90,9 @@ function useSocialModel() {
     id === user.id
       ? user
       : people.find((candidate) => candidate.id === id) || me;
-  const visiblePeople = people.filter(
-    (candidate) => !blocked.includes(candidate.id),
+  const visiblePeople = useMemo(
+    () => people.filter((candidate) => !blocked.includes(candidate.id)),
+    [blocked],
   );
 
   function feed(stream?: Stream, search = '', useScope = true) {
@@ -129,7 +152,7 @@ function useSocialModel() {
       comments: [],
       shares: 0,
     };
-    setPosts((all) => [
+    update('posts', (all) => [
       post,
       ...all.map((item) =>
         item.id === original ? { ...item, shares: item.shares + 1 } : item,
@@ -139,7 +162,7 @@ function useSocialModel() {
 
   function comment(post: string, text: string) {
     if (!signedIn || !text.trim()) return;
-    setPosts((all) =>
+    update('posts', (all) =>
       all.map((item) =>
         item.id === post
           ? {
@@ -155,34 +178,38 @@ function useSocialModel() {
   }
 
   function react(post: string, reaction: string) {
-    setReactions((all) => ({
+    if (!signedIn) return;
+    update('reactions', (all) => ({
       ...all,
       [post]: all[post] === reaction ? '' : reaction,
     }));
   }
 
-  function openChat(id: string) {
-    if (chats.some((chat) => chat.id === id) || blocked.includes(id)) return;
-    const contact = people.find((candidate) => candidate.id === id);
-    if (contact)
-      setChats((all) =>
-        all.some((chat) => chat.id === id)
-          ? all
-          : [
-              ...all,
-              {
-                id,
-                name: contact.name,
-                members: [id],
-                avatar: contact.avatar,
-                messages: [],
-              },
-            ],
-      );
-  }
+  const openChat = useCallback(
+    (id: string) => {
+      if (!signedIn || blocked.includes(id)) return;
+      const contact = people.find((candidate) => candidate.id === id);
+      if (contact)
+        update('chats', (all) =>
+          all.some((chat) => chat.id === id)
+            ? all
+            : [
+                ...all,
+                {
+                  id,
+                  name: contact.name,
+                  members: [id],
+                  avatar: contact.avatar,
+                  messages: [],
+                },
+              ],
+        );
+    },
+    [signedIn, blocked, update],
+  );
 
   function send(chatId: string, text: string, attachment = false) {
-    if (!signedIn || !text.trim()) return;
+    if (!signedIn || blocked.includes(chatId) || !text.trim()) return;
     const message = {
       id: createId(),
       from: user.id,
@@ -190,7 +217,7 @@ function useSocialModel() {
       time: new Date().toISOString(),
       attachment,
     };
-    setChats((all) =>
+    update('chats', (all) =>
       all.map((chat) =>
         chat.id === chatId
           ? { ...chat, messages: [...chat.messages, message] }
@@ -199,26 +226,48 @@ function useSocialModel() {
     );
   }
 
-  const changeScope = (next: Scope) => {
-    setScope(next);
-    setSelectedRegion('');
-  };
-  const browseRegion = (id: string) => {
-    setSelectedRegion(id);
-    setScope('Todo Chile');
-  };
-
+  function changeScope(next: Scope) {
+    if (!signedIn && next !== 'Todo Chile') return;
+    setState((previous) => ({ ...previous, scope: next, selectedRegion: '' }));
+  }
+  const browseRegion = useCallback(
+    (id: string) => {
+      if (!isRegion(id)) return;
+      setState((previous) =>
+        previous.selectedRegion === id && previous.scope === 'Todo Chile'
+          ? previous
+          : { ...previous, selectedRegion: id, scope: 'Todo Chile' },
+      );
+    },
+    [setState],
+  );
+  const markRead = useCallback(
+    (ids: string[]) => {
+      if (signedIn)
+        update('read', (all) =>
+          ids.every((id) => all.includes(id))
+            ? all
+            : Array.from(new Set([...all, ...ids])),
+        );
+    },
+    [signedIn, update],
+  );
   return {
     user,
-    setUser,
+    setUser: (profile: Person) => {
+      if (signedIn) update('user', profile);
+    },
+    register,
     signedIn,
     setSignedIn,
     theme,
-    setTheme,
+    setTheme: (value: typeof theme) => update('theme', value),
     dataSaver,
-    setDataSaver,
+    setDataSaver: (value: boolean) => update('dataSaver', value),
     privateProfile,
-    setPrivateProfile,
+    setPrivateProfile: (value: boolean) => {
+      if (signedIn) update('privateProfile', value);
+    },
     scope,
     setScope: changeScope,
     selectedRegion,
@@ -232,9 +281,13 @@ function useSocialModel() {
     reactions,
     chats,
     story,
-    setStory,
+    setStory: (value: typeof story) => {
+      if (signedIn) update('story', value);
+    },
     status,
-    setStatus,
+    setStatus: (value: string) => {
+      if (signedIn) update('status', value);
+    },
     toast,
     setToast,
     storageError,
@@ -246,14 +299,23 @@ function useSocialModel() {
     react,
     openChat,
     send,
-    follow: (id: string) => setFollowing((all) => toggle(all, id)),
-    save: (id: string) => setSaved((all) => toggle(all, id)),
-    block: (id: string) => setBlocked((all) => toggle(all, id)),
-    join: (id: string) => setJoined((all) => toggle(all, id)),
-    report: (id: string) =>
-      setReports((all) => (all.includes(id) ? all : [...all, id])),
-    markRead: (ids: string[]) =>
-      setRead((all) => Array.from(new Set([...all, ...ids]))),
+    follow: (id: string) => {
+      if (signedIn) update('following', (all) => toggle(all, id));
+    },
+    save: (id: string) => {
+      if (signedIn) update('saved', (all) => toggle(all, id));
+    },
+    block: (id: string) => {
+      if (signedIn) update('blocked', (all) => toggle(all, id));
+    },
+    join: (id: string) => {
+      if (signedIn) update('joined', (all) => toggle(all, id));
+    },
+    report: (id: string) => {
+      if (signedIn)
+        update('reports', (all) => (all.includes(id) ? all : [...all, id]));
+    },
+    markRead,
   };
 }
 

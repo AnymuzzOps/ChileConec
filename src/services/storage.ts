@@ -1,17 +1,22 @@
-const prefix = 'conectandochile:v1:';
+const namespace = 'conectandochile:';
 
 export const localRepository = {
-  read<T>(key: string, fallback: T): T {
+  read(key: string): unknown {
     try {
-      const value = localStorage.getItem(prefix + key);
-      return value === null ? fallback : (JSON.parse(value) as T);
+      const value = localStorage.getItem(namespace + key);
+      if (value === null) return undefined;
+      try {
+        return JSON.parse(value);
+      } catch {
+        return null;
+      }
     } catch {
-      return fallback;
+      return undefined;
     }
   },
-  write<T>(key: string, value: T): boolean {
+  write(key: string, value: unknown): boolean {
     try {
-      localStorage.setItem(prefix + key, JSON.stringify(value));
+      localStorage.setItem(namespace + key, JSON.stringify(value));
       return true;
     } catch {
       return false;

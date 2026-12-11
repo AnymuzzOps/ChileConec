@@ -23,6 +23,7 @@ jobs:
         id: pages
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
         env:
           PAGES_BASE: '${{ steps.pages.outputs.base_path }}/'

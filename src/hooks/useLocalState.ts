@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { localRepository } from '../services/storage';
 
-export function useLocalState<T>(key: string, initial: T) {
-  const [value, setValue] = useState(() => localRepository.read(key, initial));
+export function useLocalState<T>(key: string, load: () => T) {
+  const [value, setValue] = useState(load);
+  const [storageError, setStorageError] = useState(false);
   useEffect(() => {
-    if (!localRepository.write(key, value))
-      window.dispatchEvent(new Event('cc:storage-error'));
+    setStorageError(!localRepository.write(key, value));
   }, [key, value]);
-  return [value, setValue] as const;
+  return [value, setValue, storageError] as const;
 }

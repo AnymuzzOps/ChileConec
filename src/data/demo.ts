@@ -35,7 +35,7 @@ export const people: Person[] = [
     name: 'Camila Torres',
     handle: 'cami.torres',
     region: '12',
-    commune: 'Puerto Natales',
+    commune: 'Natales',
     bio: 'Fotografía y caminatas por la Patagonia.',
     avatar: 'avatar-3',
     online: true,

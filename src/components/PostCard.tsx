@@ -121,7 +121,7 @@ export function PostCard({ post }: { post: Post }) {
               </button>
               <button
                 onClick={() => {
-                  setDialog('report');
+                  asUser(() => setDialog('report'));
                   setMenu(false);
                 }}
                 disabled={reports.includes(post.id)}

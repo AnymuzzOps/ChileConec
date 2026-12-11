@@ -46,11 +46,12 @@ export default function Alo() {
   const [statusDraft, setStatusDraft] = useState(status);
   const [emoji, setEmoji] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
-  const current = chats.find(
-    (chat) =>
-      chat.id === (requested || 'nico') &&
-      (chat.group || !blocked.includes(chat.id)),
+  const availableChats = chats.filter(
+    (chat) => chat.group || !blocked.includes(chat.id),
   );
+  const current = requested
+    ? availableChats.find((chat) => chat.id === requested)
+    : availableChats[0];
   const text = current ? drafts[current.id] || '' : '';
   const matches = chats.filter(
     (chat) =>
@@ -64,11 +65,25 @@ export default function Alo() {
   const latest = current?.messages.at(-1)?.id;
 
   useEffect(() => {
-    if (requested) {
+    if (
+      signedIn &&
+      requested &&
+      !blocked.includes(requested) &&
+      (current || visiblePeople.some(({ id }) => id === requested))
+    ) {
       openChat(requested);
       if (!read.includes('chat:' + requested)) markRead(['chat:' + requested]);
     }
-  }, [requested, openChat, markRead, read]);
+  }, [
+    signedIn,
+    requested,
+    current,
+    blocked,
+    visiblePeople,
+    openChat,
+    markRead,
+    read,
+  ]);
   useEffect(() => {
     if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
   }, [current?.id, latest]);
@@ -82,6 +97,18 @@ export default function Alo() {
   function updateDraft(value: string) {
     if (current) setDrafts((all) => ({ ...all, [current.id]: value }));
   }
+
+  if (!signedIn)
+    return (
+      <div className="chat-page">
+        <div className="page-title">
+          <h1>{platforms.alo.name}</h1>
+        </div>
+        <div className="panel prompt">
+          <Link to={routes.login}>Ingresa para ver tus conversaciones</Link>
+        </div>
+      </div>
+    );
 
   return (
     <div className="chat-page">
@@ -103,7 +130,11 @@ export default function Alo() {
           <Plus size={17} /> {status ? 'Mi estado' : 'Añadir estado'}
         </button>
       </div>
-      <div className={'panel chat-layout ' + (requested ? 'with-chat' : '')}>
+      <div
+        className={
+          'panel chat-layout ' + (requested && current ? 'with-chat' : '')
+        }
+      >
         <aside className="chat-list">
           <div className="chat-list-top">
             <h2>Conversaciones</h2>
