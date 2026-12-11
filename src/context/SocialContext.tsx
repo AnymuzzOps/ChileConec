@@ -12,9 +12,11 @@ import {
 import { useLocalState } from '../hooks/useLocalState';
 import { me, people } from '../data/demo';
 import {
+  explorationKey,
   initialDemo,
   isRegion,
   loadDemo,
+  loadExploration,
   registerDemo,
   sessionKey,
 } from '../services/demoState';
@@ -24,7 +26,20 @@ import {
   type TabAccess,
 } from '../services/access';
 import { normalize } from '../config/regions';
-import type { Chat, Person, Post, Scope, Stream } from '../types';
+import {
+  appendMessage,
+  conversationReadKey,
+  ensureConversation,
+  unreadConversations,
+} from '../services/messaging';
+import {
+  markStoryViewed,
+  nextStoryExpiry,
+  replaceAuthorStory,
+  storyIsActive,
+  storyIsVisible,
+} from '../services/stories';
+import type { Person, Post, Scope, StoryAudience, Stream } from '../types';
 
 const createId = () => crypto.randomUUID();
 const toggle = (items: string[], id: string) =>
@@ -36,7 +51,10 @@ function useSocialModel() {
     loadDemo,
   );
   const [tabAccess, setTabAccess] = useState(readTabAccess);
-  const [demo, setDemo] = useState(initialDemo);
+  const [demo, setDemo, explorationStorageError] = useLocalState(
+    explorationKey,
+    loadExploration,
+  );
   const demoMode = tabAccess === 'demo';
   const state = demoMode ? demo : account;
   const setState = demoMode ? setDemo : setAccount;
@@ -54,8 +72,8 @@ function useSocialModel() {
     read,
     reactions,
     chats,
-    status,
-    story,
+    stories,
+    activeChat,
     posts,
   } = signedIn
     ? state
@@ -96,7 +114,6 @@ function useSocialModel() {
   function signOut() {
     changeTabAccess(null);
     setAccount((previous) => ({ ...previous, signedIn: false }));
-    setDemo(initialDemo);
     setToast('');
   }
 
@@ -225,41 +242,151 @@ function useSocialModel() {
     (id: string) => {
       if (!signedIn || blocked.includes(id)) return;
       const contact = people.find((candidate) => candidate.id === id);
-      if (contact)
-        update('chats', (all) =>
-          all.some((chat) => chat.id === id)
-            ? all
-            : [
-                ...all,
-                {
-                  id,
-                  name: contact.name,
-                  members: [id],
-                  avatar: contact.avatar,
-                  messages: [],
-                },
-              ],
-        );
+      setState((previous) => {
+        const chats = ensureConversation(previous.chats, contact);
+        if (!chats.some((chat) => chat.id === id)) return previous;
+        const key = conversationReadKey(id);
+        const read = previous.read.includes(key)
+          ? previous.read
+          : [...previous.read, key];
+        if (
+          previous.activeChat === id &&
+          previous.chats === chats &&
+          previous.read === read
+        )
+          return previous;
+        return { ...previous, activeChat: id, chats, read };
+      });
     },
-    [signedIn, blocked, update],
+    [signedIn, blocked, setState],
   );
 
   function send(chatId: string, text: string, attachment = false) {
-    if (!signedIn || blocked.includes(chatId) || !text.trim()) return;
+    if (!signedIn || !text.trim()) return;
     const message = {
       id: createId(),
       from: user.id,
-      text: text.trim(),
+      text: text.trim().slice(0, 2000),
       time: new Date().toISOString(),
       attachment,
     };
-    update('chats', (all) =>
-      all.map((chat) =>
-        chat.id === chatId
-          ? { ...chat, messages: [...chat.messages, message] }
-          : chat,
+    update('chats', (all) => appendMessage(all, chatId, message, blocked));
+  }
+
+  const viewer = useMemo(
+    () => ({
+      id: user.id,
+      contacts: chats.filter((chat) => !chat.group).map(({ id }) => id),
+      blocked,
+    }),
+    [user.id, chats, blocked],
+  );
+  const visibleStories = stories.filter((story) =>
+    storyIsVisible(story, viewer, Date.now()),
+  );
+  const unreadChats = unreadConversations(chats, user.id, read, blocked);
+
+  useEffect(() => {
+    function prune() {
+      const now = Date.now();
+      update('stories', (all) =>
+        all.every((story) => storyIsActive(story, now))
+          ? all
+          : all.filter((story) => storyIsActive(story, now)),
+      );
+    }
+    let timer: number | undefined;
+    function schedule() {
+      const now = Date.now();
+      const next = nextStoryExpiry(stories, now);
+      if (Number.isFinite(next)) {
+        timer = window.setTimeout(
+          () => {
+            prune();
+            schedule();
+          },
+          Math.max(1, next - now),
+        );
+      }
+    }
+    if (stories.some((story) => !storyIsActive(story, Date.now()))) prune();
+    schedule();
+    window.addEventListener('focus', prune);
+    document.addEventListener('visibilitychange', prune);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', prune);
+      document.removeEventListener('visibilitychange', prune);
+    };
+  }, [stories, update]);
+
+  function publishStory(
+    text: string,
+    image: string | undefined,
+    audience: StoryAudience,
+  ) {
+    if (!signedIn || (!text.trim() && !image)) return;
+    const story = {
+      id: createId(),
+      author: user.id,
+      text: text.trim().slice(0, 140),
+      image,
+      audience,
+      createdAt: Date.now(),
+      viewedBy: [],
+    };
+    update('stories', (all) => replaceAuthorStory(all, story));
+    return story.id;
+  }
+
+  const viewStory = useCallback(
+    (id: string) => {
+      if (signedIn)
+        update('stories', (all) =>
+          markStoryViewed(all, id, viewer, Date.now()),
+        );
+    },
+    [signedIn, update, viewer],
+  );
+
+  function replyToStory(id: string, text: string) {
+    const now = Date.now();
+    const story = stories.find((item) => item.id === id);
+    if (
+      !signedIn ||
+      !text.trim() ||
+      !story ||
+      story.author === user.id ||
+      !storyIsVisible(story, viewer, now)
+    )
+      return false;
+    const contact = people.find((person) => person.id === story.author);
+    if (!contact) return false;
+    const message = {
+      id: createId(),
+      storyId: id,
+      from: user.id,
+      text: text.trim().slice(0, 2000),
+      time: new Date(now).toISOString(),
+    };
+    setState((previous) => ({
+      ...previous,
+      activeChat: contact.id,
+      chats: appendMessage(
+        ensureConversation(previous.chats, contact),
+        contact.id,
+        message,
+        previous.blocked,
       ),
-    );
+    }));
+    return true;
+  }
+
+  function removeOwnStory(id: string) {
+    if (signedIn)
+      update('stories', (all) =>
+        all.filter((story) => story.id !== id || story.author !== user.id),
+      );
   }
 
   function changeScope(next: Scope) {
@@ -322,17 +449,16 @@ function useSocialModel() {
     read,
     reactions,
     chats,
-    story,
-    setStory: (value: typeof story) => {
-      if (signedIn) update('story', value);
-    },
-    status,
-    setStatus: (value: string) => {
-      if (signedIn) update('status', value);
-    },
+    activeChat,
+    unreadChats,
+    visibleStories,
+    publishStory,
+    viewStory,
+    replyToStory,
+    removeOwnStory,
     toast,
     setToast,
-    storageError,
+    storageError: storageError || (demoMode && explorationStorageError),
     person,
     visiblePeople,
     feed,

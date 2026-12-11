@@ -1,9 +1,11 @@
 import { regions, scopes } from '../config/regions';
 import { chats, me, people, posts } from '../data/demo';
-import type { Chat, Person, Post, Scope } from '../types';
+import type { Chat, Person, Post, Scope, Story } from '../types';
 import { localRepository } from './storage';
+import { seedStories, storyIsActive } from './stories';
 
 export const sessionKey = 'v3:demo';
+export const explorationKey = 'v3:exploracion';
 export const isRegion = (value: unknown): value is string =>
   typeof value === 'string' &&
   (value === '' || regions.some(({ id }) => id === value));
@@ -83,7 +85,8 @@ function isMessage(value: unknown): boolean {
     isAuthor(value.from) &&
     isText(value.text) &&
     isDate(value.time) &&
-    optionalBoolean(value.attachment)
+    optionalBoolean(value.attachment) &&
+    (value.storyId === undefined || isText(value.storyId))
   );
 }
 
@@ -139,8 +142,8 @@ interface DemoState {
   reactions: Record<string, string>;
   posts: Post[];
   chats: Chat[];
-  status: string;
-  story: { image?: string; text: string } | null;
+  stories: Story[];
+  activeChat: string;
 }
 
 export const initialDemo: DemoState = {
@@ -160,8 +163,8 @@ export const initialDemo: DemoState = {
   reactions: {},
   posts,
   chats,
-  status: '',
-  story: null,
+  stories: [],
+  activeChat: '',
 };
 
 export function registerDemo(previous: DemoState, user: Person): DemoState {
@@ -172,11 +175,57 @@ export function registerDemo(previous: DemoState, user: Person): DemoState {
     theme: previous.theme,
     dataSaver: previous.dataSaver,
     following: [],
+    stories: seedStories(Date.now()),
     chats: chats.map((chat) => ({
       ...chat,
       messages: chat.messages.filter(({ from }) => from !== me.id),
     })),
   };
+}
+
+function readStories(value: unknown, now: number): Story[] {
+  if (!Array.isArray(value)) return seedStories(now);
+  const byAuthor = new Map<string, Story>();
+  for (const item of value) {
+    if (
+      !isRecord(item) ||
+      !isText(item.id) ||
+      !isString(item.author) ||
+      !isAuthor(item.author) ||
+      !isString(item.text) ||
+      (item.image !== undefined &&
+        (!isString(item.image) || !isAsset(item.image))) ||
+      (!item.text.trim() && !item.image) ||
+      (item.audience !== 'comunidad' &&
+        item.audience !== 'contactos' &&
+        item.audience !== 'privada') ||
+      typeof item.createdAt !== 'number' ||
+      !Number.isFinite(item.createdAt)
+    )
+      continue;
+    const story: Story = {
+      id: item.id,
+      author: item.author,
+      text: item.text.slice(0, 140),
+      image: item.image,
+      audience: item.audience,
+      createdAt: item.createdAt,
+      viewedBy: [...new Set(pickList<string>(item.viewedBy, isAuthor))],
+    };
+    const previous = byAuthor.get(story.author);
+    if (!previous || previous.createdAt < story.createdAt)
+      byAuthor.set(story.author, story);
+  }
+  const ids = new Set<string>();
+  return [...byAuthor.values()].filter((story) => {
+    if (ids.has(story.id) || !storyIsActive(story, now)) return false;
+    ids.add(story.id);
+    return true;
+  });
+}
+
+export function loadExploration(): DemoState {
+  return validateDemo(localRepository.read(explorationKey));
 }
 
 export function validateDemo(value: unknown): DemoState {
@@ -186,7 +235,7 @@ export function validateDemo(value: unknown): DemoState {
   const selectedRegion = isRegion(data.selectedRegion)
     ? data.selectedRegion
     : '';
-  const story = data.story;
+  const now = Date.now();
   return {
     user: profile(data.user),
     signedIn:
@@ -223,14 +272,8 @@ export function validateDemo(value: unknown): DemoState {
       ...chat,
       messages: pickList(chat.messages, isMessage),
     })),
-    status: isString(data.status) ? data.status.slice(0, 120) : '',
-    story:
-      isRecord(story) &&
-      isString(story.text) &&
-      isString(story.image) &&
-      isAsset(story.image)
-        ? { text: story.text.slice(0, 120), image: story.image }
-        : null,
+    activeChat: isString(data.activeChat) ? data.activeChat : '',
+    stories: readStories(data.stories, now),
   };
 }
 

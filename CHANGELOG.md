@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## Fase 2.2 · Bienvenidas, chat e historias universales
+
+- Cuatro bienvenidas con marca propia, funciones disponibles y futuras, preferencias separadas y acceso para consultarlas de nuevo.
+- Una sola bandeja de chat en Aló y en el panel compartido. Contactos, mensajes, respuestas a historias y avisos sin duplicación.
+- Historias y estados con fecha de publicación, visibilidad, vistas únicas, navegación y expiración automática a las 24 horas. Los estados antiguos sin fecha se descartan al actualizar porque no es posible calcular su caducidad.
+- La exploración conserva sus interacciones en almacenamiento local independiente del perfil guardado.
+- Las cuatro rutas principales se cargan junto a la cabecera. Se eliminan remontajes provocados por la ruta y reinicios de paneles al cambiar consultas. Los diálogos fijan el fondo y el chat móvil usa el alto estable del viewport.
+- Explora Chile queda suspendido. Se conserva el código y se mantienen las regiones, comunas y filtros.
+
+Verificación de la Fase 2.2: TypeScript, 31 pruebas automatizadas y build de producción. En Chromium se comprobaron los cuatro recorridos entre 320 y 1920 px, en claro y oscuro, y la geometría de cabecera y barra inferior al navegar o abrir paneles. Se probó interacción táctil emulada a 320 y 390 px, la expiración con avance del reloj, recarga, respuestas en el chat y persistencia de las preferencias.
+
 ## Fase 2.1 · Bienvenida y acceso universal simulado
 
 - Bienvenida adaptable con las cuatro aplicaciones, el lema y los accesos a iniciar sesión, crear cuenta y explorar.

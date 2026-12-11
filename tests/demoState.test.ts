@@ -154,10 +154,12 @@ describe('demo local', () => {
       joined: [],
       read: [],
       reactions: {},
-      status: '',
-      story: null,
+      activeChat: '',
       selectedRegion: '',
     });
+    expect(loadDemo().stories.every(({ author }) => author !== 'yo')).toBe(
+      true,
+    );
     expect(loadDemo().posts.every(({ author }) => author !== 'yo')).toBe(true);
     expect(
       loadDemo()
@@ -182,7 +184,9 @@ describe('demo local', () => {
         throw new Error('denegado');
       },
     });
-    expect(loadDemo()).toEqual(initialDemo);
+    const loaded = loadDemo();
+    expect({ ...loaded, stories: [] }).toEqual(initialDemo);
+    expect(loaded.stories.length).toBeGreaterThan(0);
     expect(localRepository.write(sessionKey, initialDemo)).toBe(false);
   });
 });

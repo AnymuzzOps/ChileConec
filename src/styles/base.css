@@ -133,15 +133,6 @@ textarea::placeholder {
     scrollbar-gutter: stable;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .topbar,
-  .platform-nav,
-  .bottom-nav {
-    transition:
-      background-color 140ms ease,
-      border-color 140ms ease;
-  }
-}
 .main-content {
   width: min(100% - 2 * var(--gutter), var(--content-width));
   margin: 0 auto;

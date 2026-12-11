@@ -11,7 +11,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { regionName } from '../../config/regions';
 import { platforms, routes } from '../../config/brand';
 import { useSocial } from '../../context/SocialContext';
-import { Composer, Filters, Stories } from '../../components/FeedTools';
+import { StoriesRail } from '../../components/Stories';
+import { Composer, Filters } from '../../components/FeedTools';
 import { PostCard } from '../../components/PostCard';
 import { Dialog, Empty, Media, PersonLink } from '../../components/ui';
 import { PlatformMark } from '../../components/PlatformMark';
@@ -147,7 +148,7 @@ export default function Fotogenicos() {
       </div>
       {!id && (
         <aside className="photo-credits">
-          <Stories />
+          <StoriesRail />
           <section className="panel widget suggestions">
             <div className="section-head">
               <h2>Creadores</h2>

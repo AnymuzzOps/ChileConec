@@ -2,7 +2,7 @@
 
 **16 regiones. Una comunidad.**
 
-Prototipo social chileno con cuatro experiencias y una cuenta universal de demostración. La primera visita abre una bienvenida con inicio de sesión, registro y acceso rápido a la demo. Explora Chile conecta las 16 regiones y el selector de perfil incluye las 346 comunas. La aplicación funciona como un sitio estático y todos los cambios de la demo se guardan en el navegador.
+Prototipo social chileno con cuatro experiencias y una cuenta universal de demostración. La primera visita abre una bienvenida con inicio de sesión, registro y acceso rápido a la demo. El selector de perfil incluye las 346 comunas y los filtros cubren las 16 regiones. La aplicación funciona como un sitio estático y todos los cambios de la demo se guardan en el navegador.
 
 ## Desarrollo local
 
@@ -27,10 +27,10 @@ Vite muestra la URL local. El prefijo predeterminado es `/ChileConec/`. Abre `/C
 | Fotogénicos | Feed de imágenes, cuadrícula, historias, perfiles, seguidores, publicación desde la galería de ejemplo y vista de reels simulados. |
 | Copucha | Conversación cronológica, búsqueda en publicaciones, hashtags, respuestas, reacciones, republicaciones y tendencias de ejemplo. Las nuevas publicaciones tienen un límite de 280 caracteres. |
 | Aló | Mensajes individuales y de grupo, contactos, búsqueda, estados, emojis, avisos locales y adjuntos simulados. En móvil, la lista y la conversación se abren como vistas sucesivas. |
-| Explora Chile | SVG interactivo de 16 regiones, selección por teclado y lista equivalente. Ejemplos de personas, publicaciones, fotos, comunidades, tendencias, eventos, emprendimientos y grupos por región. |
+| Explora Chile | Suspendido temporalmente. Los filtros de región y comuna permanecen en las aplicaciones principales. |
 | Cuenta universal | Inicio y registro de demostración, edición del perfil, selección voluntaria de región y comuna, preferencias, bloqueo y denuncias locales. |
 
-El buscador global encuentra nombres, usuarios, comunas de perfiles y regiones, y permite continuar con la búsqueda de publicaciones en Copucha. Los feeds admiten Todo Chile, Mi región, Mi comuna y Siguiendo. El selector territorial del encabezado aplica una región concreta. El feed inicial recorre el país sin priorizar la Región Metropolitana.
+El buscador global encuentra perfiles por nombre, usuario o comuna, y permite continuar con una búsqueda de publicaciones en Copucha. Los feeds admiten Todo Chile, Mi región, Mi comuna y Siguiendo. El selector territorial del encabezado aplica una región concreta. El feed inicial recorre el país sin priorizar la Región Metropolitana.
 
 La navegación inferior adapta las plataformas a pantallas móviles. Las fotos locales se sirven como WebP, con carga diferida salvo la portada inicial. El ahorro de datos reemplaza las fotos grandes por un control de carga manual. Las rutas secundarias se cargan bajo demanda.
 
@@ -53,12 +53,19 @@ React y TypeScript resuelven las vistas y el estado, Vite genera el sitio estát
 
 Vite usa `/ChileConec/` de forma predeterminada. El workflow obtiene la ruta base de Pages y la pasa como `PAGES_BASE`.
 
+## Fase 2.2
+
+- La primera entrada a cada aplicación abre una bienvenida con las funciones disponibles y futuras. **Acerca de** permite consultarla de nuevo. La preferencia se guarda por aplicación en el navegador.
+- **Chat universal** abre la misma bandeja de Aló desde las cuatro aplicaciones. Comparte contactos, mensajes, historial y marcas de lectura.
+- **Historias** reúne fotos y estados de texto en un visor común. Cada autor conserva una historia activa durante 24 horas, con visibilidad para la comunidad, contactos del chat o solo para su autor. Las respuestas quedan en el chat y las vistas se cuentan una vez por perfil.
+- Explora Chile está suspendido. Los vínculos antiguos regresan a Gente y el código del mapa queda disponible para reactivación posterior.
+
 ## Fase 2.1
 
 - La bienvenida ofrece inicio de sesión simulado, registro en cuatro pasos y acceso directo a una demo independiente. Los enlaces internos se retoman después del acceso.
 - El inicio de sesión usa el nombre de usuario del perfil ficticio o su alias `usuario@example.com`. Una contraseña de ejemplo de al menos ocho caracteres permite ensayar el formulario. El ejercicio no autentica identidades. Google y recuperación son simulaciones locales.
 - El registro admite correos reservados `example.com`, `example.net` y `example.org` solo durante el formulario. El correo y la contraseña no se guardan. Se puede elegir un retrato ficticio de la galería y omitir la región y comuna.
-- **Recordar sesión** permite mantener el acceso en pestañas nuevas del mismo navegador. Sin esa opción, la sesión dura mientras siga abierta la pestaña. Los cambios de **Explorar demo** son efímeros y se separan del perfil guardado.
+- **Recordar sesión** permite mantener el acceso en pestañas nuevas del mismo navegador. Sin esa opción, la sesión dura mientras siga abierta la pestaña. Los cambios de **Explorar demo** se separan del perfil guardado. Desde la Fase 2.2, también se conservan al recargar.
 - Cerrar sesión desde la cabecera o configuración devuelve a la bienvenida. La actualización conserva perfiles e interacciones anteriores y pide elegir el acceso una vez, porque esas sesiones se activaban automáticamente.
 
 ## Fase 2
@@ -77,7 +84,7 @@ Validación de esta fase: 12 pruebas automatizadas, TypeScript y build de produc
 ## Alcance de la demo
 
 - Cuenta local única con acceso simulado. Cerrar sesión oculta las conversaciones y las interacciones personales hasta volver a entrar. Registrar otro perfil reemplaza la cuenta de demostración y sus interacciones. El tema y el ahorro de datos se conservan como preferencias del dispositivo. El modo privado registra una preferencia ilustrativa.
-- Las historias se abren localmente. Los reels son imágenes identificadas como simulaciones y los adjuntos son nombres de ejemplo. Las cifras editoriales, estados de conexión y participantes son ficticios.
+- Las historias se validan con el reloj del dispositivo y las respuestas se guardan en el chat local. Los reels son imágenes identificadas como simulaciones y los adjuntos son nombres de ejemplo. Las cifras editoriales, estados de conexión y participantes son ficticios.
 - Los bloqueos ocultan el contenido del usuario bloqueado en la demo. Las denuncias quedan en este navegador. Los nuevos mensajes se guardan localmente, sin envío de red.
 - Marketplace, autenticación real, sincronización, notificaciones push, reproducción de vídeo y PWA instalable siguen pendientes. El prototipo no integra llamadas, videollamadas, GPS ni servicios de pago.
 - Los enlaces compartidos abren los datos de ejemplo del sitio. Las publicaciones creadas en un navegador solo existen en ese navegador.

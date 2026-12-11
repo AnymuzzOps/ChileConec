@@ -43,5 +43,18 @@ export interface Chat {
     text: string;
     time: string;
     attachment?: boolean;
+    storyId?: string;
   }[];
+}
+
+export type StoryAudience = 'comunidad' | 'contactos' | 'privada';
+
+export interface Story {
+  id: string;
+  author: string;
+  text: string;
+  image?: string;
+  audience: StoryAudience;
+  createdAt: number;
+  viewedBy: string[];
 }

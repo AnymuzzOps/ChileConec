@@ -8,7 +8,6 @@ describe('identidad por ruta', () => {
     ['/fotogenicos', '#a63581'],
     ['/COPUCHA/', '#7752d6'],
     ['/alo', '#12816d'],
-    ['/explora', '#2563eb'],
   ])('resuelve %s con su color de marca', (path, color) => {
     expect(platformForPath(path)?.color).toBe(color);
   });
