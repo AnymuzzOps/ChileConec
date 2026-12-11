@@ -6,6 +6,10 @@ La cuenta, los mensajes, los formularios y las denuncias son simulaciones. El na
 
 La aplicación valida el formato de los datos al cargarlos y al migrarlos de versión. La vista de una sesión cerrada oculta las conversaciones y las interacciones personales. Un registro nuevo sustituye el perfil local y sus interacciones, y mantiene el tema y el ahorro de datos del dispositivo.
 
+## Visibilidad de historias
+
+La vista local aplica audiencia, expiración y bloqueo antes de mostrar una historia o permitir una respuesta. **Contactos** usa las conversaciones individuales disponibles en el chat. Las fechas provienen del reloj del dispositivo. Estos controles son simulados y el navegador conserva acceso técnico a sus propios datos guardados.
+
 ## Publicación y recursos
 
 El workflow construye un sitio estático con dependencias fijadas por `package-lock.json`. Las fuentes, imágenes y el mapa se sirven desde el sitio. Los archivos adjuntos simulados son nombres de ejemplo. Usa el sitio de Pages mediante HTTPS.

@@ -1,12 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import {
-  Camera,
-  ChevronRight,
   CirclePlay,
   Globe2,
   ImagePlus,
   MapPin,
-  Plus,
   Smile,
   UserCheck,
 } from 'lucide-react';
@@ -14,9 +11,9 @@ import { Link } from 'react-router-dom';
 import { scopes, regionName } from '../config/regions';
 import { routes } from '../config/brand';
 import { useSocial } from '../context/SocialContext';
-import { stories } from '../data/demo';
+import { mediaChoices } from '../config/media';
 import type { Stream } from '../types';
-import { Avatar, Dialog, Media } from './ui';
+import { Avatar } from './ui';
 
 export function Filters({ onChange }: { onChange?: () => void } = {}) {
   const { signedIn, scope, setScope, selectedRegion, setSelectedRegion } =
@@ -56,18 +53,6 @@ export function Filters({ onChange }: { onChange?: () => void } = {}) {
     </div>
   );
 }
-
-export const mediaChoices = [
-  { image: 'paine', alt: 'Montañas y lago de Torres del Paine' },
-  { image: 'valparaiso', alt: 'Cerros de Valparaíso' },
-  { image: 'atacama', alt: 'Atardecer en el desierto de Atacama' },
-  { image: 'osorno', alt: 'Volcán Osorno frente al lago' },
-  { image: 'bosque', alt: 'Sendero en el bosque austral' },
-  { image: 'empanadas', alt: 'Empanadas horneadas' },
-  { image: 'feria', alt: 'Feria de artesanía chilena' },
-  { image: 'perro', alt: 'Perro paseando por la costa' },
-  { image: 'chiloe', alt: 'Palafitos de Chiloé' },
-];
 
 export function Composer({
   stream,
@@ -197,145 +182,6 @@ export function Composer({
         </button>
       </div>
     </form>
-  );
-}
-
-export function Stories() {
-  const {
-    user,
-    person,
-    signedIn,
-    blocked,
-    story,
-    setStory,
-    setToast,
-    dataSaver,
-  } = useSocial();
-  const [open, setOpen] = useState<number | 'new' | 'own' | null>(null);
-  const [image, setImage] = useState('paine');
-  const [caption, setCaption] = useState('');
-  const visible = stories.filter((item) => !blocked.includes(item.person));
-  const selected = typeof open === 'number' ? visible[open] : undefined;
-  return (
-    <section className="stories-block" aria-label="Historias">
-      <div className="section-head">
-        <h2>Historias</h2>
-        {visible.length > 0 && (
-          <button className="text-button" onClick={() => setOpen(0)}>
-            Ver historias <ChevronRight size={15} />
-          </button>
-        )}
-      </div>
-      <div className="stories">
-        <button
-          className="story add-story"
-          onClick={() =>
-            signedIn
-              ? setOpen(story ? 'own' : 'new')
-              : setToast('Ingresa con la cuenta demo para crear historias')
-          }
-        >
-          {story?.image && !dataSaver ? (
-            <Media image={story.image} alt="" />
-          ) : (
-            <span className="story-avatar">
-              <Avatar person={user} size={45} />
-              <Plus size={16} />
-            </span>
-          )}
-          <span>Tu historia</span>
-        </button>
-        {visible.map((item, index) => (
-          <button
-            className="story story-photo"
-            key={item.person}
-            onClick={() => setOpen(index)}
-          >
-            {!dataSaver && <Media image={item.image} alt="" />}
-            <span className="story-person">
-              <Avatar person={person(item.person)} size={29} />
-            </span>
-            <span>{person(item.person).name.split(' ')[0]}</span>
-          </button>
-        ))}
-      </div>
-      {open !== null && (
-        <Dialog
-          title={selected ? person(selected.person).name : 'Tu historia'}
-          onClose={() => setOpen(null)}
-        >
-          {open === 'new' ? (
-            <form
-              className="form-stack"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setStory({ image, text: caption.trim() });
-                setOpen('own');
-              }}
-            >
-              <label>
-                Foto
-                <select
-                  value={image}
-                  onChange={(event) => setImage(event.target.value)}
-                >
-                  {mediaChoices.map((item) => (
-                    <option value={item.image} key={item.image}>
-                      {item.alt}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Texto
-                <input
-                  value={caption}
-                  maxLength={120}
-                  onChange={(event) => setCaption(event.target.value)}
-                />
-              </label>
-              <button className="primary">
-                <Camera size={17} /> Compartir historia
-              </button>
-            </form>
-          ) : (
-            <>
-              {(selected?.image || story?.image) && (
-                <Media
-                  image={selected?.image || story!.image!}
-                  alt={selected?.title || 'Tu historia'}
-                  className="dialog-media"
-                />
-              )}
-              <p>{selected?.title ?? story?.text}</p>
-              {open === 'own' && (
-                <button className="secondary" onClick={() => setOpen('new')}>
-                  Cambiar historia
-                </button>
-              )}
-              {typeof open === 'number' && (
-                <div className="split">
-                  <button
-                    className="secondary"
-                    disabled={open === 0}
-                    onClick={() => setOpen(open - 1)}
-                  >
-                    Anterior
-                  </button>
-                  <button
-                    className="secondary"
-                    disabled={open === visible.length - 1}
-                    onClick={() => setOpen(open + 1)}
-                  >
-                    Siguiente
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </Dialog>
-      )}
-    </section>
   );
 }
 

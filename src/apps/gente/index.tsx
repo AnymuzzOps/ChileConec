@@ -1,8 +1,9 @@
 import { ArrowRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { brand, platforms } from '../../config/brand';
+import { brand, platforms, routes } from '../../config/brand';
 import { useSocial } from '../../context/SocialContext';
-import { Composer, Filters, Stories } from '../../components/FeedTools';
+import { StoriesRail } from '../../components/Stories';
+import { Composer, Filters } from '../../components/FeedTools';
 import { PostCard } from '../../components/PostCard';
 import { Empty, Media } from '../../components/ui';
 import { PlatformMark } from '../../components/PlatformMark';
@@ -29,8 +30,8 @@ export default function Gente() {
                   {brand.slogan.split('. ')[0]}.<br />
                   {brand.slogan.split('. ')[1]}
                 </h1>
-                <Link to={platforms.regiones.path}>
-                  {platforms.regiones.name}
+                <Link to={routes.directory + '/comunidades'}>
+                  Ver comunidades
                   <ArrowRight size={17} />
                 </Link>
               </div>
@@ -43,7 +44,7 @@ export default function Gente() {
                 <figcaption>Patagonia chilena</figcaption>
               </figure>
             </section>
-            <Stories />
+            <StoriesRail />
             <Composer stream="gente" />
             <div className="feed-heading">
               <h2>Tu inicio</h2>

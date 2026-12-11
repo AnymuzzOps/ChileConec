@@ -7,18 +7,18 @@ import './styles/social.css';
 import './styles/experiences.css';
 import './styles/phase-two.css';
 import './styles/access.css';
+import './styles/workspace.css';
 import { platforms, routes } from './config/brand';
 import { SocialProvider } from './context/SocialContext';
 import Shell from './layouts/Shell';
 import Gente from './apps/gente';
+import Alo from './apps/alo';
+import Copucha from './apps/copucha';
+import Fotogenicos from './apps/fotogenicos';
 import { AccessLayout, Welcome, Login, Register, Recover } from './apps/acceso';
 import { RequireSession, OpenDemo } from './apps/acceso/guards';
 
 const Directory = lazy(() => import('./apps/gente/Directory'));
-const Fotogenicos = lazy(() => import('./apps/fotogenicos'));
-const Copucha = lazy(() => import('./apps/copucha'));
-const Alo = lazy(() => import('./apps/alo'));
-const Explora = lazy(() => import('./apps/regiones'));
 const Profile = lazy(() =>
   import('./apps/cuenta').then((module) => ({ default: module.Profile })),
 );
@@ -60,12 +60,15 @@ createRoot(document.getElementById('root')!).render(
               />
               <Route path={platforms.copucha.path} element={<Copucha />} />
               <Route path={platforms.alo.path} element={<Alo />} />
-              <Route path={platforms.regiones.path} element={<Explora />} />
               <Route path={routes.profile + '/:id'} element={<Profile />} />
               <Route path={routes.settings} element={<Settings />} />
               <Route path={routes.privacy} element={<Privacy />} />
             </Route>
           </Route>
+          <Route
+            path={platforms.regiones.path + '/*'}
+            element={<Navigate to="/" replace />}
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

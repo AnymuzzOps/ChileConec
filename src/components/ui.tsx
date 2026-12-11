@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X, ImageOff, UserRound, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { photo, routes } from '../config/brand';
@@ -106,13 +106,16 @@ export function Dialog({
   title,
   onClose,
   children,
+  className = '',
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  const backdrop = useRef(false);
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
@@ -120,14 +123,18 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={'dialog ' + className}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
+      onPointerDown={(event) => {
+        backdrop.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (backdrop.current && event.target === event.currentTarget) onClose();
+        backdrop.current = false;
       }}
     >
       <div className="dialog-inner">

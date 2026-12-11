@@ -29,6 +29,14 @@ export const platforms = {
     color: '#2563eb',
   },
 } as const;
+// Explora Chile remains in the catalog while its public route is suspended.
+export const activePlatforms = [
+  platforms.gente,
+  platforms.fotogenicos,
+  platforms.copucha,
+  platforms.alo,
+] as const;
+export type ActivePlatform = (typeof activePlatforms)[number]['symbol'];
 export const routes = {
   profile: '/perfil',
   settings: '/configuracion',
@@ -43,7 +51,7 @@ export const routes = {
 export function platformForPath(pathname: string) {
   const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   return (
-    Object.values(platforms).find((platform) => platform.path === path) ??
+    activePlatforms.find((platform) => platform.path === path) ??
     (path.startsWith('/gente/') ? platforms.gente : undefined)
   );
 }

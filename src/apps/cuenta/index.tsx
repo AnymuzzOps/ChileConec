@@ -273,7 +273,7 @@ export function Settings() {
         <h2>Sesión de demostración</h2>
         <p>
           {social.demoMode
-            ? 'La exploración usa un perfil independiente. Sus cambios duran hasta que recargues o cierres la pestaña.'
+            ? 'La exploración usa un perfil independiente. Sus cambios quedan en una copia local separada de tu cuenta.'
             : 'Las cuatro experiencias comparten el perfil ficticio guardado en este navegador.'}
         </p>
         {social.signedIn ? (

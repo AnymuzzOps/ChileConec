@@ -4,7 +4,7 @@
 
 | Ubicación | Responsabilidad |
 | --- | --- |
-| `src/main.tsx` | Entrada de React, rutas con `HashRouter` y carga diferida de las aplicaciones secundarias. |
+| `src/main.tsx` | Entrada de React, rutas con `HashRouter`, cuatro aplicaciones principales disponibles al abrir el shell y carga diferida de las rutas de cuenta y directorio. |
 | `src/config/` | Rutas, nombres, colores por aplicación y catálogo territorial. |
 | `src/apps/acceso/` | Bienvenida, accesos simulados, registro y control de entrada de rutas internas. |
 | `src/layouts/Shell.tsx` | Encabezado, navegación, búsqueda global, avisos y punto de montaje de la ruta. |
@@ -22,10 +22,19 @@ El símbolo institucional y favicon comparten `public/marca.svg`. Los microsímb
 
 ## Navegación y datos
 
-La ruta local funciona bajo `/ChileConec/#/`. La navegación por hash habilita enlaces directos sin reescrituras en el servidor. Explora Chile usa `?region=`; Fotogénicos admite `?vista=feed`, `?vista=reels` y `?publicacion=`. El almacenamiento `conectandochile:v3:demo` conserva el estado de una sola cuenta por navegador. El registro crea un estado de cuenta nuevo y conserva las preferencias del dispositivo.
+La ruta local funciona bajo `/ChileConec/#/`. La navegación por hash habilita enlaces directos sin reescrituras en el servidor. El código suspendido de Explora Chile conserva `?region=` para una eventual recuperación. Fotogénicos admite `?vista=feed`, `?vista=reels` y `?publicacion=`. El almacenamiento `conectandochile:v3:demo` conserva el estado de una sola cuenta por navegador. El registro crea un estado de cuenta nuevo y conserva las preferencias del dispositivo.
 
 `npm run build` produce `dist/`. El workflow de Pages comprueba tipos y pruebas antes de publicar el artefacto. `PAGES_BASE` recibe el prefijo del repositorio en CI.
 
 ## Acceso simulado de la Fase 2.1
 
-`RequireSession` deriva a `#/bienvenida` y conserva un destino interno validado. `#/demo` abre el perfil de exploración. La sesión recordada se guarda como un booleano en el estado del perfil ficticio. El acceso temporal usa únicamente un modo en `sessionStorage`, y las interacciones de exploración viven en memoria, separadas del perfil persistido. Ni el correo introducido ni la contraseña llegan al modelo persistente.
+`RequireSession` deriva a `#/bienvenida` y conserva un destino interno validado. `#/demo` abre el perfil de exploración. La sesión recordada se guarda como un booleano en el estado del perfil ficticio. El acceso temporal usa únicamente un modo en `sessionStorage`, y las interacciones de exploración se guardan en una entrada local diferente de la cuenta. Ni el correo introducido ni la contraseña llegan al modelo persistente.
+
+
+## Interacciones compartidas de la Fase 2.2
+
+`SocialContext` administra el estado local del perfil y de la exploración. `services/messaging.ts` contiene las operaciones de conversación, anexado de mensajes y avisos. `ConversationInbox` usa esas operaciones tanto en Aló como en `ChatPanel`. Las respuestas a historias guardan el identificador de la historia junto al mensaje, de forma que el historial sobrevive a la expiración.
+
+`services/stories.ts` valida acceso y caducidad. El estado persiste la fecha absoluta de publicación y una lista de perfiles que abrieron la historia. Al cargar o recuperar el foco se descartan las historias vencidas. Durante el uso se programa la siguiente expiración a partir de esas fechas. Una publicación nueva sustituye la historia activa del autor.
+
+`Shell` centraliza los paneles compartidos y conserva su geometría entre aplicaciones. Los diálogos nativos mantienen el foco dentro del panel y bloquean el desplazamiento de fondo. La preferencia de bienvenida se guarda en `conectandochile:v3:bienvenidas`.

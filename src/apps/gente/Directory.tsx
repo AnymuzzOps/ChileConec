@@ -150,13 +150,7 @@ export default function Directory() {
           <div className="panel feature-note">
             <Store size={28} />
             <h2>Próximamente</h2>
-            <p>
-              La compraventa se incorporará en una fase posterior. Ya puedes
-              descubrir emprendimientos ficticios en Explora Chile.
-            </p>
-            <Link className="secondary" to={platforms.regiones.path}>
-              <MapPin size={16} /> Explorar emprendimientos
-            </Link>
+            <p>La compraventa se incorporará en una fase posterior.</p>
           </div>
         )}
       </section>

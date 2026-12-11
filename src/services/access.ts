@@ -1,4 +1,4 @@
-import { platforms, routes } from '../config/brand';
+import { activePlatforms, routes } from '../config/brand';
 
 export type TabAccess = 'account' | 'demo' | null;
 const tabKey = 'conectandochile:tab-access';
@@ -43,7 +43,7 @@ export function accessDestination(value: unknown): string {
   if (typeof value !== 'string') return '/';
   const path = value.split('?')[0];
   const known = [
-    ...Object.values(platforms).map(({ path }) => path),
+    ...activePlatforms.map(({ path }) => path),
     routes.settings,
     routes.privacy,
   ];

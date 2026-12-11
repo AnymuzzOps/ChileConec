@@ -4,7 +4,6 @@ import {
   Bookmark,
   CalendarDays,
   Clock3,
-  Compass,
   House,
   MapPin,
   Store,
@@ -58,21 +57,10 @@ export function LeftSidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="explore-side">
-        <Compass size={22} />
-        <h2>{platforms.regiones.name}</h2>
-        <p>Descubre personas e historias de las 16 regiones.</p>
-        <Link to={platforms.regiones.path}>
-          Explorar regiones <ArrowRight size={16} />
-        </Link>
-      </div>
       <footer className="site-footer">
         <div>
           <Link to={routes.privacy}>Privacidad</Link>
           <Link to={routes.settings}>Preferencias</Link>
-          <Link to={platforms.regiones.path}>
-            <Compass size={13} /> Explora
-          </Link>
         </div>
         <small>© 2026 ConectandoChile</small>
       </footer>
@@ -146,13 +134,8 @@ export function RightSidebar() {
         </div>
         <div>
           <h2>{actualRegion ? regionName(actualRegion) : 'Todo Chile'}</h2>
-          <Link
-            to={
-              platforms.regiones.path +
-              (actualRegion ? '?region=' + actualRegion : '')
-            }
-          >
-            Explorar territorio <ArrowRight size={15} />
+          <Link to={routes.directory + '/eventos'}>
+            Ver eventos <ArrowRight size={15} />
           </Link>
         </div>
       </section>

@@ -23,3 +23,17 @@ export const localRepository = {
     }
   },
 };
+
+export const welcomeKey = 'v3:bienvenidas';
+
+export function loadWelcomePreferences() {
+  const value = localRepository.read(welcomeKey);
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([name, choice]) =>
+        ['gente', 'fotogenicos', 'copucha', 'alo'].includes(name) &&
+        (choice === 'seen' || choice === 'hidden'),
+    ),
+  ) as Record<string, 'seen' | 'hidden'>;
+}
