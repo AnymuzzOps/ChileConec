@@ -69,7 +69,13 @@ export const mediaChoices = [
   { image: 'chiloe', alt: 'Palafitos de Chiloé' },
 ];
 
-export function Composer({ stream }: { stream: Stream }) {
+export function Composer({
+  stream,
+  onPublish,
+}: {
+  stream: Stream;
+  onPublish?: () => void;
+}) {
   const { user, signedIn, publish, setToast } = useSocial();
   const [text, setText] = useState('');
   const [image, setImage] = useState('');
@@ -89,6 +95,7 @@ export function Composer({ stream }: { stream: Stream }) {
     setReel(false);
     setShowEmoji(false);
     setToast('Publicación creada');
+    onPublish?.();
   }
 
   if (!signedIn)

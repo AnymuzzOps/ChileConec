@@ -1,11 +1,3 @@
-import {
-  Users,
-  Camera,
-  MessagesSquare,
-  MessageCircle,
-  Compass,
-} from 'lucide-react';
-
 export const brand = {
   name: 'ConectandoChile',
   slogan: '16 regiones. Una comunidad.',
@@ -16,27 +8,27 @@ export const brand = {
   background: '#F3F5F8',
 };
 export const platforms = {
-  gente: { name: 'Gente', path: '/', icon: Users, color: '#2563eb' },
+  gente: { name: 'Gente', path: '/', symbol: 'gente', color: '#2563eb' },
   fotogenicos: {
     name: 'Fotogénicos',
     path: '/fotogenicos',
-    icon: Camera,
+    symbol: 'fotogenicos',
     color: '#a63581',
   },
   copucha: {
     name: 'Copucha',
     path: '/copucha',
-    icon: MessagesSquare,
+    symbol: 'copucha',
     color: '#7752d6',
   },
-  alo: { name: 'Aló', path: '/alo', icon: MessageCircle, color: '#12816d' },
+  alo: { name: 'Aló', path: '/alo', symbol: 'alo', color: '#12816d' },
   regiones: {
     name: 'Explora Chile',
     path: '/explora',
-    icon: Compass,
+    symbol: 'regiones',
     color: '#2563eb',
   },
-};
+} as const;
 export const routes = {
   profile: '/perfil',
   settings: '/configuracion',

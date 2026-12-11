@@ -9,12 +9,13 @@ import {
   Users,
   UsersRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { platforms, routes } from '../../config/brand';
 import { regions, regionName } from '../../config/regions';
 import { useSocial } from '../../context/SocialContext';
 import { Filters } from '../../components/FeedTools';
+import { PlatformMark } from '../../components/PlatformMark';
 import { Media, PersonLink } from '../../components/ui';
 import paths from '../../data/map-paths.json';
 import { regionalDemo } from '../../data/regional';
@@ -35,6 +36,7 @@ export default function Explora() {
               : ''))),
   );
   const [tab, setTab] = useState('Todo');
+  const content = useRef<HTMLElement>(null);
   const data = active ? regionalDemo(active.id) : null;
   const regionPosts = active
     ? social.feed().filter((post) => post.region === active.id)
@@ -56,9 +58,7 @@ export default function Explora() {
     setTab('Todo');
     if (id && window.matchMedia('(max-width: 720px)').matches) {
       requestAnimationFrame(() =>
-        document
-          .querySelector('.regional-content')
-          ?.scrollIntoView({ block: 'start' }),
+        content.current?.scrollIntoView({ block: 'start' }),
       );
     }
   }
@@ -136,10 +136,10 @@ export default function Explora() {
 
   return (
     <div className="explore-page">
-      <div className="page-title">
+      <div className="page-title atlas-masthead">
         <div>
           <span className="app-title-icon">
-            <Compass size={24} />
+            <PlatformMark symbol={platforms.regiones.symbol} size={26} />
           </span>
           <h1>{platforms.regiones.name}</h1>
           <p>16 regiones y 346 comunas por descubrir.</p>
@@ -232,7 +232,11 @@ export default function Explora() {
           </div>
           <small>Cartografía referencial · Natural Earth</small>
         </section>
-        <section className="regional-content" aria-label="Contenido regional">
+        <section
+          className="regional-content"
+          aria-label="Contenido regional"
+          ref={content}
+        >
           {active && data ? (
             <>
               <div className="regional-hero panel">
@@ -242,7 +246,7 @@ export default function Explora() {
                 />
                 <div>
                   <span>
-                    <MapPin size={16} /> Región
+                    <MapPin size={15} /> {data.place}
                   </span>
                   <h2>{regionName(active.id)}</h2>
                   <p>
@@ -301,8 +305,8 @@ export default function Explora() {
               </div>
             </>
           ) : (
-            <div className="panel feature-note">
-              <Compass size={31} />
+            <div className="atlas-intro">
+              <Compass size={36} />
               <h2>Elige una región</h2>
               <p>
                 Explora el mapa o selecciona una región en la lista para ver sus

@@ -1,0 +1,83 @@
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+    format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Outfit Variable';
+  src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2')
+    format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', system-ui, sans-serif;
+
+  --bg: #f5f4f0;
+  --surface: #fff;
+  --subtle: #f3f3f0;
+  --ink: #17233a;
+  --muted: #526074;
+  --line: #dedfdc;
+  --blue: #2563eb;
+  --coral: #ef4444;
+  --brand-dark: #14213d;
+  --white: #fff;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-small: 5px;
+  --radius: 8px;
+  --radius-dialog: 14px;
+  --radius-round: 999px;
+  --shadow: none;
+  --floating: 0 12px 34px #14213d24;
+  --outline-width: 2px;
+  --target: 44px;
+  --content-width: 1392px;
+  --gutter: clamp(16px, 3vw, 42px);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #111822;
+  --surface: #1a2433;
+  --subtle: #222e3f;
+  --ink: #f0f4ff;
+  --muted: #b1bed1;
+  --line: #344156;
+  --floating: 0 12px 34px #0006;
+  color-scheme: dark;
+}
+
+.app {
+  --accent: var(--platform-accent, var(--blue));
+  --active: var(--link);
+  --link: color-mix(in srgb, var(--accent) 74%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--accent) 20%, var(--line));
+  --header-surface: color-mix(in srgb, var(--accent) 3%, var(--surface));
+  --app-bg: var(--bg);
+  --header-height: 62px;
+  --dock-height: calc(63px + env(safe-area-inset-bottom, 0px));
+}
+
+[data-theme='dark'] .app {
+  --link: color-mix(in srgb, var(--accent) 48%, var(--white));
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --header-surface: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}

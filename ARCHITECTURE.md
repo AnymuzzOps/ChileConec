@@ -1,0 +1,26 @@
+# Arquitectura
+
+## Capas y responsabilidades
+
+| Ubicación | Responsabilidad |
+| --- | --- |
+| `src/main.tsx` | Entrada de React, rutas con `HashRouter` y carga diferida de las aplicaciones secundarias. |
+| `src/config/` | Rutas, nombres, colores por aplicación y catálogo territorial. |
+| `src/layouts/Shell.tsx` | Encabezado, navegación, búsqueda global, avisos y punto de montaje de la ruta. |
+| `src/apps/` | Composición y comportamiento de cada experiencia, incluidas las pantallas de cuenta. |
+| `src/components/` | Controles compartidos, foto con ahorro de datos, diálogos nativos, publicaciones y símbolos SVG. |
+| `src/context/`, `src/hooks/`, `src/services/` | Operaciones de la demo, persistencia local, validación y migración de datos. |
+| `src/data/` | Publicaciones, conversaciones y perfiles de ejemplo, comunas y geometrías del mapa. |
+| `tests/` | Pruebas de almacenamiento, registro, identidad por ruta y resolución de la vista fotográfica. |
+
+## Sistema visual
+
+`tokens.css` define fuentes, superficies, textos, escala de espacio, radios, objetivo táctil, sombras y foco. `base.css` contiene los elementos compartidos. `social.css` y `experiences.css` mantienen los componentes de la demo. `phase-two.css` aplica las composiciones específicas de cada experiencia. El color de marca de la ruta entra por `--platform-accent` y genera sus variantes claras y oscuras.
+
+El símbolo institucional y favicon comparten `public/marca.svg`. Los microsímbolos se dibujan en `PlatformMark.tsx` y son decorativos donde ya existe una etiqueta textual. Lucide se reserva para acciones. Las fotos usan `Media` para mantener la carga diferida y permitir la carga manual en ahorro de datos.
+
+## Navegación y datos
+
+La ruta local funciona bajo `/ChileConec/#/`. La navegación por hash habilita enlaces directos sin reescrituras en el servidor. Explora Chile usa `?region=`; Fotogénicos admite `?vista=feed`, `?vista=reels` y `?publicacion=`. El almacenamiento `conectandochile:v2:demo` conserva el estado de una sola cuenta por navegador. El registro crea un estado de cuenta nuevo y conserva las preferencias del dispositivo.
+
+`npm run build` produce `dist/`. El workflow de Pages comprueba tipos y pruebas antes de publicar el artefacto. `PAGES_BASE` recibe el prefijo del repositorio en CI.

@@ -43,7 +43,7 @@ export function LeftSidebar() {
         className="sidebar-user"
         to={signedIn ? routes.profile + '/yo' : routes.login}
       >
-        <Avatar person={user} size={44} />
+        <Avatar person={signedIn ? user : { name: 'Cuenta demo' }} size={44} />
         <span>
           <strong>{signedIn ? user.name : 'Cuenta demo'}</strong>
           <small>{signedIn ? 'Ver mi perfil' : 'Ingresar'}</small>
@@ -74,15 +74,16 @@ export function LeftSidebar() {
             <Compass size={13} /> Explora
           </Link>
         </div>
-        <small>© 2026 ConectandoChile · Prototipo local</small>
+        <small>© 2026 ConectandoChile</small>
       </footer>
     </aside>
   );
 }
 
 export function Trends({ regional = false }: { regional?: boolean }) {
-  const { selectedRegion, user } = useSocial();
-  const actualRegion = selectedRegion || (regional ? user.region : '');
+  const { selectedRegion, signedIn, user } = useSocial();
+  const actualRegion =
+    selectedRegion || (regional && signedIn ? user.region : '');
   const list = actualRegion
     ? topics.filter((topic) => !topic.region || topic.region === actualRegion)
     : topics;
@@ -134,11 +135,27 @@ export function RightSidebar() {
   const suggestions = visiblePeople
     .filter((person) => !following.includes(person.id))
     .slice(1, 3);
-  const actualRegion = selectedRegion || user.region;
+  const actualRegion = selectedRegion || (signedIn ? user.region : '');
   const nearby = events.filter((event) => event.region === actualRegion);
   const localEvent = nearby[0] || events[0];
   return (
-    <aside className="right-sidebar">
+    <aside className="right-sidebar community-rail">
+      <section className="neighborhood">
+        <div className="neighborhood-icon">
+          <MapPin size={22} />
+        </div>
+        <div>
+          <h2>{actualRegion ? regionName(actualRegion) : 'Todo Chile'}</h2>
+          <Link
+            to={
+              platforms.regiones.path +
+              (actualRegion ? '?region=' + actualRegion : '')
+            }
+          >
+            Explorar territorio <ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
       <Trends />
       <section className="panel widget contacts">
         <div className="section-head">

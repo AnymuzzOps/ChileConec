@@ -53,6 +53,10 @@ React y TypeScript resuelven las vistas y el estado, Vite genera el sitio estát
 
 Vite usa `/ChileConec/` de forma predeterminada. El workflow obtiene la ruta base de Pages y la pasa como `PAGES_BASE`.
 
+## Fase 2
+
+La propuesta de marca y las composiciones de esta fase están descritas en [Contexto](PROJECT_CONTEXT.md), [Decisiones](DECISIONS.md) y [Cambios por aplicación](CHANGELOG.md). Para continuar el trabajo, consulta [Arquitectura](ARCHITECTURE.md), [Roadmap](ROADMAP.md), [Presupuesto](FREE_TIER.md) y [Seguridad](SECURITY.md).
+
 ## Fase 1.1
 
 - La ruta activa aplica el color de `src/config/brand.ts` a las variables de encabezado, navegación, fondos y controles. Explora Chile y las pantallas de cuenta conservan el azul corporativo. Los tonos de texto se ajustan al modo claro u oscuro. Las transiciones respetan la preferencia de movimiento reducido.
@@ -71,17 +75,9 @@ Validación de esta fase: 12 pruebas automatizadas, TypeScript y build de produc
 - Los enlaces compartidos abren los datos de ejemplo del sitio. Las publicaciones creadas en un navegador solo existen en ese navegador.
 - La persistencia depende del almacenamiento disponible en el navegador y está pensada para una sesión local de demostración.
 
-## Próxima fase con Supabase
-
-1. Introducir un repositorio asíncrono de dominio para perfiles, relaciones, contenido y conversaciones. Mantener el adaptador local para la demo y las pruebas.
-2. Modelar perfiles, regiones y comunas con códigos territoriales, publicaciones, reacciones, comentarios, seguidores y guardados. Aplicar Supabase Auth y políticas RLS antes de exponer datos del usuario.
-3. Incorporar membresías de conversaciones, mensajes paginados y suscripciones de Realtime limitadas a sus participantes. Llevar los adjuntos a Storage con permisos y límites de tamaño.
-4. Implementar privacidad, denuncias y bloqueo en el servidor y probar que los filtros se respetan en búsquedas, feeds y mensajería.
-5. Medir la carga en teléfonos y redes lentas, incorporar caché selectiva y añadir un manifiesto y un service worker para PWA.
-
 ## Recursos
 
 - **Catálogo territorial.** Datos derivados de [@clregions/data 1.0.0](https://www.npmjs.com/package/@clregions/data), licencia MIT. Copia de la licencia en `licenses/clregions.txt`.
 - **Mapa.** Trazados SVG simplificados a partir de [Natural Earth, Admin 1 States and Provinces, 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/), dominio público. Incluye recuadros referenciales para Rapa Nui y Juan Fernández. [Condiciones de Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/).
 - **Fotografías, retratos y marca.** Recursos originales para la demo. Las imágenes y retratos se generaron para este prototipo y representan escenas y personas ficticias.
-- **Tipografía e iconos.** Manrope y Outfit se sirven localmente desde Fontsource bajo OFL 1.1. Iconos de Lucide bajo ISC.
+- **Tipografía e iconos.** Manrope y Outfit se sirven localmente desde Fontsource bajo OFL 1.1. Símbolos propios de la Fase 2 e iconos de Lucide bajo ISC.

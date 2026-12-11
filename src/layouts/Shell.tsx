@@ -38,6 +38,7 @@ import { useSocial } from '../context/SocialContext';
 import { notices } from '../data/demo';
 import { Avatar } from '../components/ui';
 import { isRegion } from '../services/demoState';
+import { PlatformMark } from '../components/PlatformMark';
 import { menu } from '../apps/gente/Sidebars';
 
 const spaces = Object.values(platforms);
@@ -62,6 +63,7 @@ export default function Shell() {
   >(null);
   const [search, setSearch] = useState('');
   const header = useRef<HTMLElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const query = normalize(search);
   const matches = query
     ? (signedIn ? [user, ...visiblePeople] : visiblePeople).filter((profile) =>
@@ -103,7 +105,9 @@ export default function Shell() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // The search stays usable while a lazy route finishes loading.
+    if (document.activeElement === searchInput.current) return;
     setPanel(null);
     setSearch('');
   }, [location.key]);
@@ -120,6 +124,7 @@ export default function Shell() {
   return (
     <div
       className="app"
+      data-platform={current?.symbol ?? 'cuenta'}
       style={
         { '--platform-accent': current?.color ?? brand.blue } as CSSProperties
       }
@@ -171,6 +176,7 @@ export default function Shell() {
               <Search size={18} />
               <input
                 placeholder="Buscar personas, temas y regiones"
+                ref={searchInput}
                 aria-label="Buscador global"
                 value={search}
                 onFocus={() => setPanel('search')}
@@ -255,12 +261,11 @@ export default function Shell() {
             <button
               className="icon-button header-icon mobile-search"
               aria-label="Abrir búsqueda"
+              aria-expanded={panel === 'search'}
               onClick={() => {
                 setPanel(panel === 'search' ? null : 'search');
                 if (panel !== 'search')
-                  requestAnimationFrame(() =>
-                    header.current?.querySelector('input')?.focus(),
-                  );
+                  requestAnimationFrame(() => searchInput.current?.focus());
               }}
             >
               <Search size={20} />
@@ -377,14 +382,14 @@ export default function Shell() {
             className="popover mobile-platforms"
             aria-label="Plataformas y región"
           >
-            {spaces.map(({ name, path, icon: Icon }) => (
+            {spaces.map(({ name, path, symbol }) => (
               <NavLink
                 end={path === '/'}
                 key={path}
                 to={path}
                 onClick={closePanels}
               >
-                <Icon size={18} />
+                <PlatformMark symbol={symbol} size={20} />
                 {name}
               </NavLink>
             ))}
@@ -418,7 +423,7 @@ export default function Shell() {
           </nav>
         )}
         <nav className="platform-nav" aria-label="Plataformas">
-          {spaces.map(({ name, path, icon: Icon }) => (
+          {spaces.map(({ name, path, symbol }) => (
             <NavLink
               end={path === '/'}
               className={current?.path === path ? 'active' : undefined}
@@ -426,18 +431,13 @@ export default function Shell() {
               to={path}
               onClick={closePanels}
             >
-              <Icon size={19} />
+              <PlatformMark symbol={symbol} size={21} />
               <span>{name}</span>
             </NavLink>
           ))}
         </nav>
       </header>
-      <main
-        id="contenido"
-        className="main-content"
-        tabIndex={-1}
-        key={location.pathname + ':' + signedIn}
-      >
+      <main id="contenido" className="main-content" tabIndex={-1}>
         <Suspense
           fallback={
             <div className="route-loading" role="status">
@@ -445,11 +445,11 @@ export default function Shell() {
             </div>
           }
         >
-          <Outlet />
+          <Outlet key={location.pathname + ':' + signedIn} />
         </Suspense>
       </main>
       <nav className="bottom-nav" aria-label="Plataformas móviles">
-        {spaces.map(({ name, path, icon: Icon }) => (
+        {spaces.map(({ name, path, symbol }) => (
           <NavLink
             end={path === '/'}
             className={current?.path === path ? 'active' : undefined}
@@ -457,7 +457,7 @@ export default function Shell() {
             to={path}
             onClick={closePanels}
           >
-            <Icon size={21} />
+            <PlatformMark symbol={symbol} size={22} />
             <span>{path === platforms.regiones.path ? 'Explora' : name}</span>
           </NavLink>
         ))}
