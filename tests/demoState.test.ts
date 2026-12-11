@@ -36,6 +36,22 @@ describe('demo local', () => {
     });
   });
 
+  it('migra perfiles de la fase anterior y exige elegir una sesión al actualizar', () => {
+    localRepository.write('v2:demo', {
+      ...initialDemo,
+      user: { ...initialDemo.user, name: 'Perfil anterior' },
+      theme: 'dark',
+      signedIn: true,
+      saved: ['paine'],
+    });
+    expect(loadDemo()).toMatchObject({
+      user: { name: 'Perfil anterior' },
+      theme: 'dark',
+      signedIn: false,
+      saved: ['paine'],
+    });
+  });
+
   it('rechaza datos inválidos y recupera elementos válidos de colecciones mixtas', () => {
     const goodPost = initialDemo.posts[0];
     const goodChat = initialDemo.chats[0];
@@ -77,7 +93,7 @@ describe('demo local', () => {
       avatar: undefined,
     });
     expect(demo).toMatchObject({
-      signedIn: true,
+      signedIn: false,
       theme: 'light',
       dataSaver: false,
       scope: 'Todo Chile',

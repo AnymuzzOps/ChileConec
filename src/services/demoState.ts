@@ -3,7 +3,7 @@ import { chats, me, people, posts } from '../data/demo';
 import type { Chat, Person, Post, Scope } from '../types';
 import { localRepository } from './storage';
 
-export const sessionKey = 'v2:demo';
+export const sessionKey = 'v3:demo';
 export const isRegion = (value: unknown): value is string =>
   typeof value === 'string' &&
   (value === '' || regions.some(({ id }) => id === value));
@@ -145,7 +145,7 @@ interface DemoState {
 
 export const initialDemo: DemoState = {
   user: me,
-  signedIn: true,
+  signedIn: false,
   theme: 'light',
   dataSaver: false,
   privateProfile: false,
@@ -168,6 +168,7 @@ export function registerDemo(previous: DemoState, user: Person): DemoState {
   return {
     ...initialDemo,
     user: profile(user),
+    signedIn: true,
     theme: previous.theme,
     dataSaver: previous.dataSaver,
     following: [],
@@ -236,6 +237,9 @@ export function validateDemo(value: unknown): DemoState {
 export function loadDemo(): DemoState {
   const stored = localRepository.read(sessionKey);
   if (stored !== undefined) return validateDemo(stored);
+  const versionTwo = localRepository.read('v2:demo');
+  if (versionTwo !== undefined)
+    return { ...validateDemo(versionTwo), signedIn: false };
   const legacyKeys = {
     signedIn: 'session',
     dataSaver: 'data-saver',
@@ -248,5 +252,5 @@ export function loadDemo(): DemoState {
       localRepository.read('v1:' + (legacyKeys[key] ?? key)),
     ]),
   );
-  return validateDemo(legacy);
+  return { ...validateDemo(legacy), signedIn: false };
 }

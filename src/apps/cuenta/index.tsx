@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   Ban,
   Camera,
   MapPin,
@@ -12,60 +11,13 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { asset, brand, platforms, routes } from '../../config/brand';
-import { regionName, regions } from '../../config/regions';
+import { brand, platforms, routes } from '../../config/brand';
+import { regionName } from '../../config/regions';
 import { useSocial } from '../../context/SocialContext';
+import { RegionFields } from '../../components/RegionFields';
 import { PostCard } from '../../components/PostCard';
 import { Avatar, Empty, Media } from '../../components/ui';
 import type { Person } from '../../types';
-
-function RegionFields({
-  value,
-  change,
-}: {
-  value: Pick<Person, 'region' | 'commune'>;
-  change: (value: Pick<Person, 'region' | 'commune'>) => void;
-}) {
-  const communes =
-    regions.find((region) => region.id === value.region)?.communes || [];
-  return (
-    <div className="form-columns">
-      <label>
-        Región
-        <select
-          aria-label="Región"
-          value={value.region}
-          onChange={(event) =>
-            change({ region: event.target.value, commune: '' })
-          }
-        >
-          <option value="">Sin seleccionar</option>
-          {regions.map((region) => (
-            <option key={region.id} value={region.id}>
-              {region.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Comuna
-        <select
-          aria-label="Comuna"
-          disabled={!value.region}
-          value={value.commune}
-          onChange={(event) =>
-            change({ region: value.region, commune: event.target.value })
-          }
-        >
-          <option value="">Sin seleccionar</option>
-          {communes.map((commune) => (
-            <option key={commune}>{commune}</option>
-          ))}
-        </select>
-      </label>
-    </div>
-  );
-}
 
 export function Profile() {
   const { id = 'yo' } = useParams();
@@ -320,18 +272,19 @@ export function Settings() {
       <section className="panel settings-panel form-stack">
         <h2>Sesión de demostración</h2>
         <p>
-          Las cuatro experiencias comparten el perfil guardado en este
-          navegador.
+          {social.demoMode
+            ? 'La exploración usa un perfil independiente. Sus cambios duran hasta que recargues o cierres la pestaña.'
+            : 'Las cuatro experiencias comparten el perfil ficticio guardado en este navegador.'}
         </p>
         {social.signedIn ? (
           <button
             className="secondary"
             onClick={() => {
-              social.setSignedIn(false);
-              navigate(routes.login);
+              social.signOut();
+              navigate(routes.welcome, { replace: true });
             }}
           >
-            Cerrar sesión demo
+            Cerrar sesión
           </button>
         ) : (
           <Link className="primary" to={routes.login}>
@@ -400,87 +353,6 @@ export function Privacy() {
       <section className="panel settings-panel form-stack">
         <h2>Denuncias simuladas</h2>
         <p>Registros locales: {social.reports.length}.</p>
-      </section>
-    </div>
-  );
-}
-
-export function Auth({ register = false }: { register?: boolean }) {
-  const social = useSocial();
-  const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [handle, setHandle] = useState('');
-  const [territory, setTerritory] = useState({ region: '', commune: '' });
-  function enter(event: FormEvent) {
-    event.preventDefault();
-    if (register) {
-      if (!name.trim() || !handle.trim()) return;
-      social.register({
-        id: 'yo',
-        name: name.trim(),
-        handle: handle.trim(),
-        bio: '',
-        ...territory,
-      });
-    } else {
-      social.setSignedIn(true);
-    }
-    navigate('/');
-  }
-  return (
-    <div className="auth-page">
-      <section className="panel auth-panel">
-        <img src={asset('marca.svg')} alt="" width="48" height="48" />
-        <h1>{register ? 'Crear cuenta demo' : 'Ingresar a ConectandoChile'}</h1>
-        <p>
-          Sesión simulada para las cuatro experiencias. Usa nombres ficticios.
-          {register
-            ? 'El registro reemplaza la cuenta local y empieza sin sus interacciones.'
-            : 'La demo guarda el perfil en este navegador y no requiere contraseña.'}
-        </p>
-        <form className="form-stack" onSubmit={enter}>
-          {register ? (
-            <>
-              <label>
-                Nombre ficticio
-                <input
-                  required
-                  value={name}
-                  maxLength={45}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </label>
-              <label>
-                Nombre de usuario
-                <input
-                  required
-                  value={handle}
-                  pattern="[a-zA-Z0-9_.]+"
-                  maxLength={25}
-                  onChange={(event) => setHandle(event.target.value)}
-                />
-              </label>
-              <RegionFields value={territory} change={setTerritory} />
-            </>
-          ) : (
-            <div className="account-demo">
-              <Avatar person={social.user} />
-              <span>
-                {social.user.name}
-                <small>@{social.user.handle}</small>
-              </span>
-            </div>
-          )}
-          <button className="primary">
-            {register
-              ? 'Crear cuenta de demostración'
-              : 'Entrar con la cuenta demo'}{' '}
-            <ArrowRight size={17} />
-          </button>
-        </form>
-        <Link to={register ? routes.login : routes.register}>
-          {register ? 'Ya tengo una cuenta demo' : 'Crear un perfil ficticio'}
-        </Link>
       </section>
     </div>
   );

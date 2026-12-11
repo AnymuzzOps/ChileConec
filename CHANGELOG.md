@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## Fase 2.1 · Bienvenida y acceso universal simulado
+
+- Bienvenida adaptable con las cuatro aplicaciones, el lema y los accesos a iniciar sesión, crear cuenta y explorar.
+- Flujo de inicio de sesión con usuario o alias ficticio, contraseña visible u oculta, validación, estados de carga, recuperación y Google simulados.
+- Registro guiado con retrato de ejemplo y territorio opcionales, seguido de elección de aplicación.
+- La sesión de una pestaña se separa de la opción de recordar sesión. Explorar demo usa un estado efímero separado del perfil guardado. Las rutas internas vuelven a la bienvenida tras el cierre de sesión. La migración conserva los perfiles anteriores y solicita elegir el acceso al actualizar.
+- Las credenciales de los formularios quedan en memoria durante la interacción. Se guardan el perfil ficticio y, si se solicita, la marca de sesión recordada.
+
+Validación de la Fase 2.1: TypeScript, 25 pruebas automatizadas y build de producción. Se comprobaron en Chromium la entrada, el registro, los enlaces internos, la sesión temporal y recordada, el cierre de sesión y el aislamiento de la demo. También se comprobó que el flujo no envía solicitudes a servicios externos ni guarda correos o contraseñas. Las pantallas de acceso se verificaron en claro y oscuro entre 320 y 1920 px. El build local responde bajo `/ChileConec/`.
+
 ## Fase 2 · Identidad visual y experiencia de usuario
 
 - **Ecosistema.** Marca SVG nueva y símbolos propios para las cinco rutas principales, integrados en la navegación. Fundación de color, tipografía, espaciado, bordes, profundidad y foco en `src/styles/tokens.css`.

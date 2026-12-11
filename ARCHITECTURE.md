@@ -6,6 +6,7 @@
 | --- | --- |
 | `src/main.tsx` | Entrada de React, rutas con `HashRouter` y carga diferida de las aplicaciones secundarias. |
 | `src/config/` | Rutas, nombres, colores por aplicación y catálogo territorial. |
+| `src/apps/acceso/` | Bienvenida, accesos simulados, registro y control de entrada de rutas internas. |
 | `src/layouts/Shell.tsx` | Encabezado, navegación, búsqueda global, avisos y punto de montaje de la ruta. |
 | `src/apps/` | Composición y comportamiento de cada experiencia, incluidas las pantallas de cuenta. |
 | `src/components/` | Controles compartidos, foto con ahorro de datos, diálogos nativos, publicaciones y símbolos SVG. |
@@ -21,6 +22,10 @@ El símbolo institucional y favicon comparten `public/marca.svg`. Los microsímb
 
 ## Navegación y datos
 
-La ruta local funciona bajo `/ChileConec/#/`. La navegación por hash habilita enlaces directos sin reescrituras en el servidor. Explora Chile usa `?region=`; Fotogénicos admite `?vista=feed`, `?vista=reels` y `?publicacion=`. El almacenamiento `conectandochile:v2:demo` conserva el estado de una sola cuenta por navegador. El registro crea un estado de cuenta nuevo y conserva las preferencias del dispositivo.
+La ruta local funciona bajo `/ChileConec/#/`. La navegación por hash habilita enlaces directos sin reescrituras en el servidor. Explora Chile usa `?region=`; Fotogénicos admite `?vista=feed`, `?vista=reels` y `?publicacion=`. El almacenamiento `conectandochile:v3:demo` conserva el estado de una sola cuenta por navegador. El registro crea un estado de cuenta nuevo y conserva las preferencias del dispositivo.
 
 `npm run build` produce `dist/`. El workflow de Pages comprueba tipos y pruebas antes de publicar el artefacto. `PAGES_BASE` recibe el prefijo del repositorio en CI.
+
+## Acceso simulado de la Fase 2.1
+
+`RequireSession` deriva a `#/bienvenida` y conserva un destino interno validado. `#/demo` abre el perfil de exploración. La sesión recordada se guarda como un booleano en el estado del perfil ficticio. El acceso temporal usa únicamente un modo en `sessionStorage`, y las interacciones de exploración viven en memoria, separadas del perfil persistido. Ni el correo introducido ni la contraseña llegan al modelo persistente.
