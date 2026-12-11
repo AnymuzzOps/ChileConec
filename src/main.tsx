@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/outfit';
+import './styles/tokens.css';
 import './styles/base.css';
 import './styles/social.css';
 import './styles/experiences.css';
+import './styles/phase-two.css';
 import { platforms, routes } from './config/brand';
 import { SocialProvider } from './context/SocialContext';
 import Shell from './layouts/Shell';

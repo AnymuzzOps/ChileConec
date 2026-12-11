@@ -1,10 +1,11 @@
-import { ArrowRight, Compass, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { brand, platforms } from '../../config/brand';
 import { useSocial } from '../../context/SocialContext';
 import { Composer, Filters, Stories } from '../../components/FeedTools';
 import { PostCard } from '../../components/PostCard';
 import { Empty, Media } from '../../components/ui';
+import { PlatformMark } from '../../components/PlatformMark';
 import { LeftSidebar, RightSidebar } from './Sidebars';
 
 export default function Gente() {
@@ -13,31 +14,34 @@ export default function Gente() {
   const id = params.get('publicacion');
   const posts = feed('gente', '', !id).filter((post) => !id || post.id === id);
   return (
-    <div className="three-column">
+    <div className="three-column gente-home">
       <LeftSidebar />
       <div className="feed-column">
         {!id && (
           <>
             <section className="community-hero">
-              <Media
-                image="hero"
-                alt="Vista de un valle de la Patagonia chilena"
-                eager
-              />
               <div className="hero-content">
-                <span className="hero-location">
-                  <MapPin size={14} /> CHILE, DE NORTE A SUR
-                </span>
+                <div className="hero-platform">
+                  <PlatformMark symbol={platforms.gente.symbol} size={21} />
+                  {platforms.gente.name}
+                </div>
                 <h1>
                   {brand.slogan.split('. ')[0]}.<br />
                   {brand.slogan.split('. ')[1]}
                 </h1>
                 <Link to={platforms.regiones.path}>
-                  <Compass size={16} /> {platforms.regiones.name}
-                  <ArrowRight size={15} />
+                  {platforms.regiones.name}
+                  <ArrowRight size={17} />
                 </Link>
               </div>
-              <span className="sr-only">{brand.name}</span>
+              <figure className="hero-image">
+                <Media
+                  image="hero"
+                  alt="Valle y cordillera de la Patagonia chilena al atardecer"
+                  eager
+                />
+                <figcaption>Patagonia chilena</figcaption>
+              </figure>
             </section>
             <Stories />
             <Composer stream="gente" />

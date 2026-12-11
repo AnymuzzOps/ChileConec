@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   FileText,
-  MessageCircle,
   Paperclip,
   Plus,
   Search,
@@ -14,6 +13,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { platforms, routes } from '../../config/brand';
 import { normalize } from '../../config/regions';
 import { useSocial } from '../../context/SocialContext';
+import { PlatformMark } from '../../components/PlatformMark';
 import { Avatar, Dialog, Empty, GroupAvatar } from '../../components/ui';
 
 const clock = new Intl.DateTimeFormat('es-CL', {
@@ -112,13 +112,12 @@ export default function Alo() {
 
   return (
     <div className="chat-page">
-      <div className="page-title">
+      <div className="page-title chat-masthead">
         <div>
           <span className="app-title-icon">
-            <MessageCircle size={23} />
+            <PlatformMark symbol={platforms.alo.symbol} size={23} />
           </span>
           <h1>{platforms.alo.name}</h1>
-          <p>Conversaciones y grupos.</p>
         </div>
         <button
           className="secondary"

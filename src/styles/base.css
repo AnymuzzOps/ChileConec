@@ -1,33 +1,8 @@
 :root {
-  font-family: 'Manrope Variable', sans-serif;
-  color: #14213d;
-  background: #f3f5f8;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
   font-synthesis: none;
-  color-scheme: light;
-  --bg: #f3f5f8;
-  --surface: #fff;
-  --subtle: #f4f6fa;
-  --ink: #14213d;
-  --muted: #58667c;
-  --line: #e5eaf1;
-  --blue: #2563eb;
-  --coral: #ef4444;
-  --shadow: 0 2px 4px #23334d05;
-  --floating: 0 12px 42px #14213d22;
-  --radius: 13px;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  color: #eaf0fa;
-  background: #101725;
-  --bg: #101725;
-  --surface: #192336;
-  --subtle: #222e44;
-  --ink: #eaf0fa;
-  --muted: #a9b6cc;
-  --line: #2e3b52;
-  --shadow: none;
-  --floating: 0 12px 42px #0005;
 }
 * {
   box-sizing: border-box;
@@ -78,7 +53,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: 'Outfit Variable', sans-serif;
+  font-family: var(--font-display);
   color: var(--ink);
 }
 h1 {
@@ -106,7 +81,7 @@ select {
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--subtle);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px 12px;
 }
 textarea {
@@ -123,7 +98,7 @@ textarea::placeholder {
   opacity: 1;
 }
 :focus-visible {
-  outline: 2px solid var(--link);
+  outline: var(--outline-width) solid var(--link, var(--blue));
   outline-offset: 3px;
 }
 #contenido:focus {
@@ -151,20 +126,7 @@ textarea::placeholder {
 }
 .app {
   min-height: 100dvh;
-  --accent: var(--platform-accent, var(--blue));
-  --active: var(--link);
-  --link: color-mix(in srgb, var(--accent) 75%, var(--ink));
-  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
-  --accent-line: color-mix(in srgb, var(--accent) 20%, var(--line));
-  --header-surface: color-mix(in srgb, var(--accent) 5%, var(--surface));
-  --app-bg: color-mix(in srgb, var(--accent) 3%, var(--bg));
-  --header-height: 65px;
   background: var(--app-bg);
-}
-[data-theme='dark'] .app {
-  --link: color-mix(in srgb, var(--accent) 48%, #fff);
-  --accent-soft: color-mix(in srgb, var(--accent) 25%, var(--surface));
-  --header-surface: color-mix(in srgb, var(--accent) 13%, var(--surface));
 }
 @media (min-width: 721px) {
   html {
@@ -181,9 +143,9 @@ textarea::placeholder {
   }
 }
 .main-content {
-  width: min(100% - 60px, 1320px);
+  width: min(100% - 2 * var(--gutter), var(--content-width));
   margin: 0 auto;
-  padding: 26px 0 45px;
+  padding: var(--space-5) 0 var(--space-7);
 }
 .panel {
   border: 1px solid var(--line);
@@ -201,7 +163,7 @@ textarea::placeholder {
   gap: 7px;
   min-height: 41px;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-weight: 800;
   font-size: 13px;
   line-height: 1.2;
@@ -272,7 +234,7 @@ textarea::placeholder {
   width: 38px;
   height: 38px;
   flex: 0 0 auto;
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: var(--muted);
   position: relative;
 }
@@ -389,7 +351,7 @@ textarea::placeholder {
   right: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius);
   padding: 6px;
   box-shadow: var(--floating);
   min-width: 190px;
@@ -416,7 +378,7 @@ textarea::placeholder {
   bottom: 23px;
   left: 50%;
   transform: translateX(-50%);
-  background: #14213d;
+  background: var(--brand-dark);
   color: #fff;
   max-width: calc(100% - 30px);
   padding: 12px 18px;
@@ -432,11 +394,11 @@ textarea::placeholder {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: var(--radius-dialog);
   box-shadow: var(--floating);
   padding: 0;
   width: min(480px, calc(100% - 28px));
-  max-height: 88dvh;
+  max-height: min(88dvh, 720px);
 }
 .dialog::backdrop {
   background: #0d172ab0;
@@ -452,7 +414,7 @@ textarea::placeholder {
 .dialog-media {
   height: auto;
   aspect-ratio: 4/3;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .form-stack {
   display: grid;
@@ -483,7 +445,7 @@ textarea::placeholder {
 @media (max-width: 720px) {
   .main-content {
     width: min(100% - 24px, 560px);
-    padding: 14px 0 87px;
+    padding: var(--space-3) 0 calc(var(--dock-height) + var(--space-5));
   }
   .toast {
     bottom: 77px;
