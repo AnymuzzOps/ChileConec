@@ -18,6 +18,11 @@ import {
   registerDemo,
   sessionKey,
 } from '../services/demoState';
+import {
+  readTabAccess,
+  writeTabAccess,
+  type TabAccess,
+} from '../services/access';
 import { normalize } from '../config/regions';
 import type { Chat, Person, Post, Scope, Stream } from '../types';
 
@@ -26,8 +31,18 @@ const toggle = (items: string[], id: string) =>
   items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
 
 function useSocialModel() {
-  const [state, setState, storageError] = useLocalState(sessionKey, loadDemo);
-  const { user, signedIn, theme, dataSaver, selectedRegion } = state;
+  const [account, setAccount, storageError] = useLocalState(
+    sessionKey,
+    loadDemo,
+  );
+  const [tabAccess, setTabAccess] = useState(readTabAccess);
+  const [demo, setDemo] = useState(initialDemo);
+  const demoMode = tabAccess === 'demo';
+  const state = demoMode ? demo : account;
+  const setState = demoMode ? setDemo : setAccount;
+  const signedIn = account.signedIn || tabAccess !== null;
+  const { user, selectedRegion } = state;
+  const { theme, dataSaver } = account;
   const {
     privateProfile,
     scope,
@@ -67,13 +82,34 @@ function useSocialModel() {
     [setState],
   );
 
-  function setSignedIn(value: boolean) {
-    setState((previous) => ({ ...previous, signedIn: value }));
+  function changeTabAccess(mode: TabAccess) {
+    writeTabAccess(mode);
+    setTabAccess(mode);
+  }
+
+  function signIn(remember: boolean) {
+    changeTabAccess(remember ? null : 'account');
+    setAccount((previous) => ({ ...previous, signedIn: remember }));
     setToast('');
   }
 
+  function signOut() {
+    changeTabAccess(null);
+    setAccount((previous) => ({ ...previous, signedIn: false }));
+    setDemo(initialDemo);
+    setToast('');
+  }
+
+  function exploreDemo() {
+    changeTabAccess('demo');
+  }
+
   function register(user: Person) {
-    setState((previous) => registerDemo(previous, user));
+    changeTabAccess('account');
+    setAccount((previous) => ({
+      ...registerDemo(previous, user),
+      signedIn: false,
+    }));
     setToast('');
   }
 
@@ -259,11 +295,17 @@ function useSocialModel() {
     },
     register,
     signedIn,
-    setSignedIn,
+    signIn,
+    signOut,
+    exploreDemo,
+    demoMode,
+    accountHandle: account.user.handle,
     theme,
-    setTheme: (value: typeof theme) => update('theme', value),
+    setTheme: (value: typeof theme) =>
+      setAccount((previous) => ({ ...previous, theme: value })),
     dataSaver,
-    setDataSaver: (value: boolean) => update('dataSaver', value),
+    setDataSaver: (value: boolean) =>
+      setAccount((previous) => ({ ...previous, dataSaver: value })),
     privateProfile,
     setPrivateProfile: (value: boolean) => {
       if (signedIn) update('privateProfile', value);

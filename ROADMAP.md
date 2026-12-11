@@ -5,6 +5,7 @@
 | Implementado · Fase 1 | Experiencias sociales, cuenta demo, persistencia local, mapa, filtros, vista adaptable y despliegue estático. |
 | Implementado · Fase 1.1 | Temas por ruta, aislamiento al registrar otra cuenta, validación y migración de almacenamiento, sincronización territorial y pruebas unitarias. |
 | Implementado en rama de trabajo · Fase 2 | Propuesta de identidad SVG, composiciones propias, fundamentos de diseño, navegación táctil y revisión de escritorio y móvil. |
+| Implementado en rama de trabajo · Fase 2.1 | Bienvenida, acceso simulado, registro guiado y sesión universal local. |
 | Provisional · Fase 2 | Evaluar símbolos, nombres, colores y composición con personas usuarias antes de adoptar una identidad definitiva. |
 | Pendiente de aprobación | Investigación de producto posterior a la demo. Los servicios remotos, las cuentas reales y la sincronización quedan fuera de esta fase. |
 

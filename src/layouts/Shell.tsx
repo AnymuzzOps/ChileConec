@@ -10,6 +10,7 @@ import {
   Bell,
   ChevronDown,
   MapPin,
+  LogOut,
   Menu,
   MessageCircle,
   Moon,
@@ -364,6 +365,15 @@ export default function Shell() {
                   <Link to={routes.settings} onClick={closePanels}>
                     <Settings size={17} /> Configuración
                   </Link>
+                  <button
+                    onClick={() => {
+                      closePanels();
+                      social.signOut();
+                      navigate(routes.welcome, { replace: true });
+                    }}
+                  >
+                    <LogOut size={17} /> Cerrar sesión
+                  </button>
                   <button
                     onClick={() =>
                       setTheme(theme === 'light' ? 'dark' : 'light')

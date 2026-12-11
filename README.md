@@ -2,7 +2,7 @@
 
 **16 regiones. Una comunidad.**
 
-Prototipo social chileno con cuatro experiencias y una cuenta universal de demostración. Abre directamente en Gente. Explora Chile conecta las 16 regiones y el selector de perfil incluye las 346 comunas. La aplicación funciona como un sitio estático y todos los cambios de la demo se guardan en el navegador.
+Prototipo social chileno con cuatro experiencias y una cuenta universal de demostración. La primera visita abre una bienvenida con inicio de sesión, registro y acceso rápido a la demo. Explora Chile conecta las 16 regiones y el selector de perfil incluye las 346 comunas. La aplicación funciona como un sitio estático y todos los cambios de la demo se guardan en el navegador.
 
 ## Desarrollo local
 
@@ -17,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-Vite muestra la URL local. El prefijo predeterminado es `/ChileConec/`. Abre `/ChileConec/#/` para entrar en Gente o navega con el selector de plataformas. Para reiniciar también las preferencias del dispositivo y la migración, borra las entradas con prefijo `conectandochile:` en el almacenamiento del sitio.
+Vite muestra la URL local. El prefijo predeterminado es `/ChileConec/`. Abre `/ChileConec/#/` para entrar en la bienvenida o `/ChileConec/#/demo` para explorar directamente. Para reiniciar también las preferencias del dispositivo y la migración, borra las entradas con prefijo `conectandochile:` en el almacenamiento del sitio.
 
 ## Experiencias
 
@@ -53,6 +53,14 @@ React y TypeScript resuelven las vistas y el estado, Vite genera el sitio estát
 
 Vite usa `/ChileConec/` de forma predeterminada. El workflow obtiene la ruta base de Pages y la pasa como `PAGES_BASE`.
 
+## Fase 2.1
+
+- La bienvenida ofrece inicio de sesión simulado, registro en cuatro pasos y acceso directo a una demo independiente. Los enlaces internos se retoman después del acceso.
+- El inicio de sesión usa el nombre de usuario del perfil ficticio o su alias `usuario@example.com`. Una contraseña de ejemplo de al menos ocho caracteres permite ensayar el formulario. El ejercicio no autentica identidades. Google y recuperación son simulaciones locales.
+- El registro admite correos reservados `example.com`, `example.net` y `example.org` solo durante el formulario. El correo y la contraseña no se guardan. Se puede elegir un retrato ficticio de la galería y omitir la región y comuna.
+- **Recordar sesión** permite mantener el acceso en pestañas nuevas del mismo navegador. Sin esa opción, la sesión dura mientras siga abierta la pestaña. Los cambios de **Explorar demo** son efímeros y se separan del perfil guardado.
+- Cerrar sesión desde la cabecera o configuración devuelve a la bienvenida. La actualización conserva perfiles e interacciones anteriores y pide elegir el acceso una vez, porque esas sesiones se activaban automáticamente.
+
 ## Fase 2
 
 La propuesta de marca y las composiciones de esta fase están descritas en [Contexto](PROJECT_CONTEXT.md), [Decisiones](DECISIONS.md) y [Cambios por aplicación](CHANGELOG.md). Para continuar el trabajo, consulta [Arquitectura](ARCHITECTURE.md), [Roadmap](ROADMAP.md), [Presupuesto](FREE_TIER.md) y [Seguridad](SECURITY.md).
@@ -68,7 +76,7 @@ Validación de esta fase: 12 pruebas automatizadas, TypeScript y build de produc
 
 ## Alcance de la demo
 
-- Cuenta local única y sin contraseña. Cerrar sesión oculta las conversaciones y las interacciones personales hasta volver a entrar. Registrar otro perfil reemplaza la cuenta de demostración y sus interacciones. El tema y el ahorro de datos se conservan como preferencias del dispositivo. El modo privado registra una preferencia ilustrativa.
+- Cuenta local única con acceso simulado. Cerrar sesión oculta las conversaciones y las interacciones personales hasta volver a entrar. Registrar otro perfil reemplaza la cuenta de demostración y sus interacciones. El tema y el ahorro de datos se conservan como preferencias del dispositivo. El modo privado registra una preferencia ilustrativa.
 - Las historias se abren localmente. Los reels son imágenes identificadas como simulaciones y los adjuntos son nombres de ejemplo. Las cifras editoriales, estados de conexión y participantes son ficticios.
 - Los bloqueos ocultan el contenido del usuario bloqueado en la demo. Las denuncias quedan en este navegador. Los nuevos mensajes se guardan localmente, sin envío de red.
 - Marketplace, autenticación real, sincronización, notificaciones push, reproducción de vídeo y PWA instalable siguen pendientes. El prototipo no integra llamadas, videollamadas, GPS ni servicios de pago.

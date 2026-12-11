@@ -2,7 +2,7 @@
 
 ## Modelo actual
 
-La cuenta, los mensajes, los formularios y las denuncias son simulaciones. El navegador guarda las operaciones de la demo en LocalStorage. Cualquier persona con acceso al mismo perfil de navegador puede inspeccionar o modificar estos datos. Utiliza nombres y contenido ficticios. El modo privado es una preferencia de demostración.
+La cuenta, los mensajes, los formularios y las denuncias son simulaciones. El navegador guarda las operaciones de la demo en LocalStorage. Cualquier persona con acceso al mismo perfil de navegador puede inspeccionar o modificar estos datos. Utiliza nombres y contenido ficticios. El modo privado es una preferencia de demostración. Los formularios admiten correos de dominios reservados de ejemplo. Los correos introducidos y las contraseñas quedan fuera de LocalStorage y sessionStorage. Google y recuperación no contactan servicios externos. La opción de recordar sesión conserva un indicador local y no representa un control de autenticación real.
 
 La aplicación valida el formato de los datos al cargarlos y al migrarlos de versión. La vista de una sesión cerrada oculta las conversaciones y las interacciones personales. Un registro nuevo sustituye el perfil local y sus interacciones, y mantiene el tema y el ahorro de datos del dispositivo.
 
